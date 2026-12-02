@@ -48,6 +48,8 @@ td,th{border:1px solid #cfdcd5;padding:1.8mm 2.5mm;text-align:left;vertical-alig
 .ok{background:#e3f3e8}.warn{background:#fff3cc}.bad{background:#fde0da}
 .scale{display:flex;gap:1.5mm;margin:2mm 0}.scale div{flex:1;color:#fff;padding:2mm;border-radius:6px;font-size:9pt;font-weight:600}
 .nawf{display:flex;gap:6mm;align-items:flex-start}.nawf svg{width:48mm;flex:none}
+.am{background:#fff1d6;border:2px solid #f5a524}.chip.am{background:#fff1d6;border:2px solid #f5a524;color:#13231d}
+.cen{break-inside:avoid;border:2px solid #f5a524;background:#fffaf0;border-radius:8px;padding:3mm 4mm;margin-bottom:4mm}.cen h3{margin-top:0}.cen .c{font-size:9pt;color:#5b6d66;margin-bottom:1.5mm}
 .mob{padding:.3mm 2mm;border-radius:99px;font-size:8.5pt;font-weight:700}.mob.m{background:#d9ecf8}.mob.p{background:#fde0da}
 `;
 (async()=>{
@@ -78,6 +80,12 @@ await p.evaluate(()=>{
   ${rows.map(r=>`<div class="rw"><b>${r[0]}</b>${r[1]}</div>`).join("")}</div>`};
  const list=(t,S)=>Object.keys(S).map(k=>ficha(t,k)).join("");
  const idxLinks=(t,S,pre="")=>Object.keys(S).map(k=>`<a href="#${id(t,k)}">${S[k].n}</a>`).join("");
+
+ const TXT={pul:"5 ou mais dias sem chuva e 20 °C ou mais",mb:"7 ou mais dias sem chuva e 25 °C ou mais",aca:"7 ou mais dias sem chuva e 27 °C ou mais",tri:"5 ou mais dias sem chuva",elas:"5 ou mais dias sem chuva e 26 °C ou mais",spod:"7 ou mais dias sem chuva e 25 °C ou mais",chl:"5 ou mais dias sem chuva e 25 °C ou mais",bic:"chuva nos últimos 3 dias e 25 °C ou mais",rosca:"chuva nos últimos 2 dias (solo úmido)",dazul:"7 ou mais dias sem chuva (pulgão favorecido)",nema:"10 ou mais dias sem chuva (sintoma aparece)",ralu:"chuva nos últimos 3 dias e 20 a 30 °C",malvo:"chuva nos últimos 2 dias e 25 a 29 °C",ramu:"chuva nos últimos 2 dias e 28 °C ou mais",mang:"chuva ontem ou hoje e 26 °C ou mais",alt:"chuva nos últimos 2 dias e 25 a 30 °C",podr:"chuva nos últimos 2 dias",mela:"chuva nos últimos 2 dias e 24 °C ou menos (até V1)",estr:"4 ou mais dias sem chuva e 30 °C ou mais (até V2)"};
+ const nomeR=k=>(P[k]||D[k]).n,tipoR=k=>P[k]?"p":"d";
+ const regras=Object.keys(RISCO).map(k=>`<tr class="am"><td><a href="#${tipoR(k)}-${k}"><b>${nomeR(k)}</b></a></td><td>${TXT[k]}</td></tr>`).join("");
+ const CEN=[["Quente e seco","31 °C, 8 dias sem chuva",31,8],["Quente e úmido","29 °C, chuva ontem",29,1],["Ameno e úmido","26 °C, chuva ontem",26,1],["Fresco e encharcado","22 °C, chuva hoje",22,0],["Ameno e seco","24 °C, 8 dias sem chuva",24,8]];
+ const cens=CEN.map(([t,c,T,d])=>{const ks=Object.keys(RISCO).filter(k=>RISCO[k](T,d));return`<div class="cen"><h3>${t}</h3><div class="c">Exemplo: ${c}</div><div class="chips">${ks.length?ks.map(k=>`<a class="chip am" href="#${tipoR(k)}-${k}">${A[(P[k]||D[k]).im[0][0]]}${nomeR(k)}</a>`).join(""):"Nenhum problema em especial."}</div></div>`}).join("");
  const nw=[[3,"≤ 4 nós"],[5,"5 nós"],[6,"6 nós"],[7,"7 nós"],[8,"8+ nós"]].map(([n,l])=>{const[c,t,m]=NW[n];return`<tr class="${c}"><td><b>${l}</b></td><td>${t}</td><td>${m}</td></tr>`}).join("");
  const mob=Object.keys(F).map(k=>{const x=F[k];return`<tr><td><b>${x.n}</b></td><td><span class="mob ${x.pl}">${x.pl==="m"?"móvel":"pouco móvel"}</span></td><td>${x.soT}</td><td>${x.ini}</td><td>${x.ep}</td></tr>`}).join("");
  document.body.innerHTML=`
@@ -86,7 +94,7 @@ await p.evaluate(()=>{
  <p class="nota">Os níveis são referências práticas. Confirme com o protocolo da fazenda ou da consultoria antes de decidir; não são recomendação oficial. A semana segue os dias após a emergência (DAE): semana 1 = 0–7 DAE, semana n = (n−1)·7+1 a n·7 DAE.</p></div>
  <div class="pg" id="indice"><h2>Índice</h2>
  <h3>Semanas</h3><div class="idx">${W.map((w,i)=>`<a href="#sem-${i+1}"><b>${i===20?"21+":i+1}</b>${w[0]}</a>`).join("")}</div>
- <h3>Metodologia</h3><div class="idx"><a href="#regulador"><b>→</b>Crescimento e regulador</a><a href="#nawf"><b>→</b>Nós acima da flor branca</a><a href="#capacao"><b>→</b>Capação (115 a 130 DAE)</a><a href="#nutrientes"><b>→</b>Mobilidade dos nutrientes</a></div>
+ <h3>Metodologia</h3><div class="idx"><a href="#regulador"><b>→</b>Crescimento e regulador</a><a href="#nawf"><b>→</b>Nós acima da flor branca</a><a href="#capacao"><b>→</b>Capação (115 a 130 DAE)</a><a href="#clima"><b>→</b>Clima: o que tende a aparecer</a><a href="#nutrientes"><b>→</b>Mobilidade dos nutrientes</a></div>
  <h3>Pragas</h3><div class="idx">${idxLinks("p",P)}</div>
  <h3>Doenças</h3><div class="idx">${idxLinks("d",D)}</div>
  <h3>Deficiências</h3><div class="idx">${idxLinks("f",F)}</div></div>
@@ -111,6 +119,13 @@ await p.evaluate(()=>{
  <tr class="warn"><td>Sequeiro com poucos pegamentos (perda por apodrecimento por excesso de chuva ou por pragas) e chuvas adiante</td><td>Postergar a capação para fazer mais nós e recuperar no ponteiro o que foi perdido.</td></tr>
  <tr class="ok"><td>Sequeiro com boa carga e umidade</td><td>Capar na janela.</td></tr></table>
  <p class="nota">Sem chuva não adianta postergar: sem umidade a planta não faz nós nem estruturas. Depois de 130 DAE a capação já passou da janela.</p></div>
+
+ <div class="pg" id="clima"><a class="top" href="#indice">↑ índice</a><h2>Clima: o que tende a aparecer</h2>
+ <p>No PDF não dá para digitar a temperatura e a última chuva, então use este guia: veja a <b>temperatura média do dia</b> e há <b>quantos dias choveu pela última vez</b>, ache o cenário mais parecido e olhe os itens em âmbar. Toque no nome para abrir a ficha. No cartão para celular (link), os campos destacam isso automaticamente.</p>
+ ${cens}
+ <h3>Regra usada para cada problema</h3>
+ <table><tr><th>Problema</th><th>Tende a aparecer com</th></tr>${regras}</table>
+ <p class="nota">São referências práticas, a validar com o protocolo da fazenda ou da consultoria. Deficiências não entram.</p></div>
  <div class="pg" id="nutrientes"><a class="top" href="#indice">↑ índice</a><h2>Mobilidade dos nutrientes</h2>
  <p>Nutriente <b>móvel</b> na planta: o sintoma começa no terço inferior (folhas velhas). <b>Pouco móvel</b>: começa nas folhas novas e no ponteiro.</p>
  <table><tr><th>Nutriente</th><th>Na planta</th><th>No solo</th><th>Começa</th><th>Fase mais exigente</th></tr>${mob}</table></div>

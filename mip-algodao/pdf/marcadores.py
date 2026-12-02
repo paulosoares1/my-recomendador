@@ -3,7 +3,7 @@ from pypdf import PdfReader, PdfWriter
 import os
 f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','MIP-Algodao-cartao.pdf')
 r=PdfReader(f);w=PdfWriter();w.append(r)
-alvos={"MIP do algodão, semana a semana":"Capa","Índice":"Índice","Semanas":"Semanas","Crescimento e regulador":"Crescimento e regulador","Mobilidade dos nutrientes":"Mobilidade dos nutrientes","Fichas: pragas":"Fichas: pragas","Fichas: doenças":"Fichas: doenças","Fichas: deficiências":"Fichas: deficiências"}
+alvos={"MIP do algodão, semana a semana":"Capa","Índice":"Índice","Semanas":"Semanas","Crescimento e regulador":"Crescimento e regulador","Clima: o que tende a aparecer":"Clima: o que tende a aparecer","Mobilidade dos nutrientes":"Mobilidade dos nutrientes","Fichas: pragas":"Fichas: pragas","Fichas: doenças":"Fichas: doenças","Fichas: deficiências":"Fichas: deficiências"}
 vis=set()
 for i,p in enumerate(r.pages):
     t=(p.extract_text() or "").strip().split("\n")
