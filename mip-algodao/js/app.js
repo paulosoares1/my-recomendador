@@ -38,7 +38,7 @@ function rulers(){
  $("#hoje").textContent=cw.dae<0?`Emergência em ${-cw.dae} dia(s)`:`Hoje: ${cw.dae} DAE · semana ${cw.w+1}`}
 const clima=()=>{const T=parseFloat(($("#tm").value||"").replace(",",".")),c=$("#ch").value;if(!(T>-10)||!c)return null;const[y,m,d]=c.split("-").map(Number),h=new Date();h.setHours(0,0,0,0);const dias=Math.max(0,Math.round((h-new Date(y,m-1,d))/864e5));return{T,dias}};
 const favor=k=>{const c=clima();return !!(c&&RISCO[k]&&RISCO[k](c.T,c.dias))};
-const chip=(t,k,label,prio)=>`<button class="chip${prio?" k":""}${t!=="f"&&favor(k)?" am":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span>${t!=="f"&&favor(k)?"<em>favorecido</em>":""}</button>`;
+const chip=(t,k,label,prio)=>`<button class="chip${prio?(k==="bic"?" bic":" k"):""}${t!=="f"&&favor(k)?" am":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span>${t!=="f"&&favor(k)?"<em>favorecido</em>":""}</button>`;
 const block=(title,items)=>items.length?`<div class="sec"><h3>${title}</h3><div class="chips">${items.join("")}</div></div>`:"";
 function card(){
  const w=W[sel],[a,b]=range(sel),d0=add(emD(),a),per=b?`${fmt(d0)} a ${fmt(add(emD(),b))}`:`a partir de ${fmt(d0)}`;

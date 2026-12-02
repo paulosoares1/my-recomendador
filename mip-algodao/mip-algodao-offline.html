@@ -26,7 +26,7 @@ input,select{font:16px Inter;padding:8px 10px;border-radius:10px;border:1px soli
 .phases div{flex:var(--w);font:600 11px Inter;color:#cfe3da;text-align:center;padding:4px 2px;border-radius:6px;background:rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .weeks{display:flex;gap:3px}
 .weeks button{flex:1;height:44px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font:700 12px Archivo;cursor:pointer;padding:0}
-.weeks button.b{background:rgba(255,207,63,.35)}
+.weeks button.b{background:rgba(210,48,26,.55)}
 .weeks button.now{outline:2px dashed var(--alert);outline-offset:1px}
 .weeks button.sel{background:var(--alert);color:#13231d}
 button:focus-visible,a:focus-visible{outline:3px solid var(--alert)}
@@ -108,11 +108,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;cursor:zoom-in;display:block}
 .zoom img{max-width:96vw;max-height:96vh;border-radius:16px;object-fit:contain}
 
-.chip.am{border:2px solid #e5391f;background:light-dark(#ffe1db,#4d1a14);box-shadow:0 0 0 2px rgba(229,57,31,.35)}
-.chip.am.k{background:var(--alert);color:#13231d}
-.chip em{font:700 11px Inter;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#d2301a;border-radius:6px;padding:2px 6px}
-.amb{margin:10px 16px 0;padding:10px 14px;border-radius:12px;border:2px solid #e5391f;background:light-dark(#ffe1db,#4d1a14);font-size:14px;line-height:1.4}
-#clima{flex-basis:100%;font-size:13px;color:#ffb3a6}
+.chip.am{border:2px solid #f5a524;background:light-dark(#fff1d6,#4a3510);box-shadow:0 0 0 2px rgba(245,165,36,.35)}
+.chip.bic{background:#d2301a;border-color:#d2301a;color:#fff;font-weight:700}
+.chip em{font:700 11px Inter;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:light-dark(#8a5300,#ffd27a);background:rgba(245,165,36,.22);border-radius:6px;padding:2px 6px}
+.chip.bic em{color:#fff;background:rgba(0,0,0,.25)}
+.amb{margin:10px 16px 0;padding:10px 14px;border-radius:12px;border:2px solid #f5a524;background:light-dark(#fff1d6,#4a3510);font-size:14px;line-height:1.4}
+#clima{flex-basis:100%;font-size:13px;color:#ffd27a}
 </style></head><body>
 
 <div class="wrap">
@@ -125,7 +126,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="ruler">
  <div class="phases" id="phases"></div>
  <div class="weeks" id="weeks" aria-label="Semanas"></div>
- <div class="legend"><span><i style="background:rgba(255,207,63,.6)"></i>Bicudo é foco principal</span><span><i style="outline:2px dashed #ffcf3f;background:transparent"></i>Semana atual</span></div>
+ <div class="legend"><span><i style="background:rgba(210,48,26,.7)"></i>Bicudo é foco principal</span><span><i style="outline:2px dashed #ffcf3f;background:transparent"></i>Semana atual</span></div>
 </div>
 <div class="card" id="card"></div>
 </section>
@@ -371,7 +372,7 @@ function rulers(){
  $("#hoje").textContent=cw.dae<0?`Emergência em ${-cw.dae} dia(s)`:`Hoje: ${cw.dae} DAE · semana ${cw.w+1}`}
 const clima=()=>{const T=parseFloat(($("#tm").value||"").replace(",",".")),c=$("#ch").value;if(!(T>-10)||!c)return null;const[y,m,d]=c.split("-").map(Number),h=new Date();h.setHours(0,0,0,0);const dias=Math.max(0,Math.round((h-new Date(y,m-1,d))/864e5));return{T,dias}};
 const favor=k=>{const c=clima();return !!(c&&RISCO[k]&&RISCO[k](c.T,c.dias))};
-const chip=(t,k,label,prio)=>`<button class="chip${prio?" k":""}${t!=="f"&&favor(k)?" am":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span>${t!=="f"&&favor(k)?"<em>favorecido</em>":""}</button>`;
+const chip=(t,k,label,prio)=>`<button class="chip${prio?(k==="bic"?" bic":" k"):""}${t!=="f"&&favor(k)?" am":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span>${t!=="f"&&favor(k)?"<em>favorecido</em>":""}</button>`;
 const block=(title,items)=>items.length?`<div class="sec"><h3>${title}</h3><div class="chips">${items.join("")}</div></div>`:"";
 function card(){
  const w=W[sel],[a,b]=range(sel),d0=add(emD(),a),per=b?`${fmt(d0)} a ${fmt(add(emD(),b))}`:`a partir de ${fmt(d0)}`;
