@@ -50,6 +50,7 @@ td,th{border:1px solid #cfdcd5;padding:1.8mm 2.5mm;text-align:left;vertical-alig
 .nawf{display:flex;gap:6mm;align-items:flex-start}.nawf svg{width:48mm;flex:none}
 .am{background:#fff1d6;border:2px solid #f5a524}.chip.am{background:#fff1d6;border:2px solid #f5a524;color:#13231d}
 .cen{break-inside:avoid;border:2px solid #f5a524;background:#fffaf0;border-radius:8px;padding:3mm 4mm;margin-bottom:4mm}.cen h3{margin-top:0}.cen .c{font-size:9pt;color:#5b6d66;margin-bottom:1.5mm}
+.cl{margin-top:1mm;break-inside:avoid}.cl td{padding:1mm 2mm;font-size:8.5pt;background:#fffaf0}.cl td:first-child{width:38mm}
 .mob{padding:.3mm 2mm;border-radius:99px;font-size:8.5pt;font-weight:700}.mob.m{background:#d9ecf8}.mob.p{background:#fde0da}
 `;
 (async()=>{
@@ -65,12 +66,16 @@ await p.evaluate(()=>{
  const range=i=>i===20?[141,null]:[i===0?0:i*7+1,i*7+7];
  const chip=(t,k,label,prio)=>`<a class="chip${prio?(k==="bic"?" bic":" k"):""}" href="#${id(t,k)}">${A[({p:P,d:D,f:F})[t][k].im[0][0]]}${label}</a>`;
  const sec=(t,l,items)=>items.length?`<div class="lab">${l}</div><div class="chips">${items.join("")}</div>`:"";
+ const CEN=[["Quente e seco","31 °C, 8 dias sem chuva",31,8],["Quente e úmido","29 °C, chuva ontem",29,1],["Ameno e úmido","26 °C, chuva ontem",26,1],["Fresco e encharcado","22 °C, chuva hoje",22,0],["Ameno e seco","24 °C, 8 dias sem chuva",24,8]];
+ const climaSem=w=>{const its=[...w[1].map(x=>["p",x[0]]),...w[2].map(k=>["d",k])];const seen=new Set();const u=its.filter(([t,k])=>!seen.has(k)&&seen.add(k));
+  const rows=CEN.map(([t,c,T,d])=>{const ks=u.filter(([tt,k])=>RISCO[k]&&RISCO[k](T,d));return ks.length?`<tr><td><b>${t}</b><br><span class="m">${c}</span></td><td><div class="chips" style="margin:0">${ks.map(([tt,k])=>`<a class="chip am" href="#${tt}-${k}">${A[({p:P,d:D})[tt][k].im[0][0]]}${({p:P,d:D})[tt][k].n}</a>`).join("")}</div></td></tr>`:""}).join("");
+  return `<div class="lab" style="margin-top:2mm">Clima: o que tende a aparecer nesta semana (<a href="#clima" style="text-decoration:underline">guia completo</a>)</div>`+(rows?`<table class="cl">${rows}</table>`:`<div class="m">Nenhum dos itens desta semana é favorecido de forma especial por esses cenários.</div>`)};
  const weeks=W.map((w,i)=>{const[a,bb]=range(i);return`<div class="wk" id="sem-${i+1}"><div class="h"><div class="n">${i===20?"21+":i+1}</div><div><div class="ph">${w[0]}</div><div class="m">${bb?a+"–"+bb:a+"+"} DAE · a semana conta a partir da emergência</div></div><a class="top" style="margin-left:auto" href="#indice">↑ índice</a></div>
  ${sec("p","Pragas em foco (amarelo = prioridade, vermelho = bicudo em foco)",w[1].map(x=>chip("p",x[0],x[1],x[2])))}
  ${sec("d","Doenças",w[2].map(k=>chip("d",k,D[k].n)))}
  ${sec("f","Deficiências mais comuns nesta fase",w[3].map(k=>chip("f",k,F[k].n)))}
  ${w[4].length?`<div class="lab">Crescimento e outros pontos</div><div>${w[4].map(x=>x.startsWith(R_)?`<a class="tag r" href="#regulador">${x.slice(2)}</a>`:`<span class="tag">${x}</span>`).join("")}</div>`:""}
- <div class="tip">${w[5]}</div></div>`}).join("");
+ <div class="tip">${w[5]}</div>${climaSem(w)}</div>`}).join("");
  const ficha=(t,k)=>{const x=({p:P,d:D,f:F})[t][k];
   const rows=t==="f"?[["Como reconhecer",x.rec],["Por onde começa",x.ini],["Mobilidade",`Na planta: <span class="mob ${x.pl}">${x.pl==="m"?"móvel":"pouco móvel"}</span> · No solo: ${x.soT}`],["Fase mais exigente",x.ep],["Para lembrar",x.cur]]
   :[["Como reconhecer",x.rec],[t==="p"?"Onde olhar":"Por onde começa",x.ini],["Clima que favorece",x.cli],[t==="p"?"Ciclo":"Como se espalha",x.cic],["Curiosidade",x.cur]];
@@ -84,7 +89,6 @@ await p.evaluate(()=>{
  const TXT={pul:"5 ou mais dias sem chuva e 20 °C ou mais",mb:"7 ou mais dias sem chuva e 25 °C ou mais",aca:"7 ou mais dias sem chuva e 27 °C ou mais",tri:"5 ou mais dias sem chuva",elas:"5 ou mais dias sem chuva e 26 °C ou mais",spod:"7 ou mais dias sem chuva e 25 °C ou mais",chl:"5 ou mais dias sem chuva e 25 °C ou mais",bic:"chuva nos últimos 3 dias e 25 °C ou mais",rosca:"chuva nos últimos 2 dias (solo úmido)",dazul:"7 ou mais dias sem chuva (pulgão favorecido)",nema:"10 ou mais dias sem chuva (sintoma aparece)",ralu:"chuva nos últimos 3 dias e 20 a 30 °C",malvo:"chuva nos últimos 2 dias e 25 a 29 °C",ramu:"chuva nos últimos 2 dias e 28 °C ou mais",mang:"chuva ontem ou hoje e 26 °C ou mais",alt:"chuva nos últimos 2 dias e 25 a 30 °C",podr:"chuva nos últimos 2 dias",mela:"chuva nos últimos 2 dias e 24 °C ou menos (até V1)",estr:"4 ou mais dias sem chuva e 30 °C ou mais (até V2)"};
  const nomeR=k=>(P[k]||D[k]).n,tipoR=k=>P[k]?"p":"d";
  const regras=Object.keys(RISCO).map(k=>`<tr class="am"><td><a href="#${tipoR(k)}-${k}"><b>${nomeR(k)}</b></a></td><td>${TXT[k]}</td></tr>`).join("");
- const CEN=[["Quente e seco","31 °C, 8 dias sem chuva",31,8],["Quente e úmido","29 °C, chuva ontem",29,1],["Ameno e úmido","26 °C, chuva ontem",26,1],["Fresco e encharcado","22 °C, chuva hoje",22,0],["Ameno e seco","24 °C, 8 dias sem chuva",24,8]];
  const cens=CEN.map(([t,c,T,d])=>{const ks=Object.keys(RISCO).filter(k=>RISCO[k](T,d));return`<div class="cen"><h3>${t}</h3><div class="c">Exemplo: ${c}</div><div class="chips">${ks.length?ks.map(k=>`<a class="chip am" href="#${tipoR(k)}-${k}">${A[(P[k]||D[k]).im[0][0]]}${nomeR(k)}</a>`).join(""):"Nenhum problema em especial."}</div></div>`}).join("");
  const nw=[[3,"≤ 4 nós"],[5,"5 nós"],[6,"6 nós"],[7,"7 nós"],[8,"8+ nós"]].map(([n,l])=>{const[c,t,m]=NW[n];return`<tr class="${c}"><td><b>${l}</b></td><td>${t}</td><td>${m}</td></tr>`}).join("");
  const mob=Object.keys(F).map(k=>{const x=F[k];return`<tr><td><b>${x.n}</b></td><td><span class="mob ${x.pl}">${x.pl==="m"?"móvel":"pouco móvel"}</span></td><td>${x.soT}</td><td>${x.ini}</td><td>${x.ep}</td></tr>`}).join("");
