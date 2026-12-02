@@ -80,7 +80,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 22px Inter;cursor:pointer;flex:none}
 .pics{display:flex;gap:10px;padding:14px 16px 4px;overflow-x:auto}
 .pics figure{margin:0;flex:none;width:min(300px,70vw)}
-.pics svg{width:100%;aspect-ratio:1;border-radius:16px;background:var(--art);cursor:zoom-in;display:block}
+.pics svg{width:100%;aspect-ratio:1;border-radius:16px;background:var(--art);display:block}
+.pics figure:has(.ilu){width:min(120px,36vw)}
+.pics figure:has(.ilu) figcaption{font-size:12px}
 .pics figcaption{font-size:13px;color:var(--soft);margin-top:4px}
 .photo{display:flex;align-items:center;gap:10px;margin:6px 16px 0;padding:12px 14px;border-radius:14px;background:var(--pane);color:var(--ink);text-decoration:none;font-weight:600;min-height:44px}
 .photo span{color:var(--soft);font-weight:400;font-size:13px}

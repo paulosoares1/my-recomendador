@@ -14,7 +14,7 @@ const range=i=>i===20?[141,null]:[i===0?0:i*7+1,i*7+7];
 function ficha(t,k){
  const x=SRC[t][k];
  const fotos=(typeof FOTOS!=="undefined"&&FOTOS[k])||[];
- const pics=fotos.map((f,i)=>`<figure><div data-f="${k}:${i}"><img src="${f.arquivo}" alt="${f.legenda}" loading="lazy"></div><figcaption>${f.legenda}${f.credito?` · Foto: ${f.credito}`:""}</figcaption></figure>`).join("")+x.im.map(([a,c])=>`<figure><div data-z="${a}">${A[a]}</div><figcaption>${c} (ilustração)</figcaption></figure>`).join("");
+ const pics=fotos.map((f,i)=>`<figure><div data-f="${k}:${i}"><img src="${f.arquivo}" alt="${f.legenda}" loading="lazy"></div><figcaption>${f.legenda}${f.credito?` · Foto: ${f.credito}`:""}</figcaption></figure>`).join("")+x.im.map(([a,c])=>`<figure><div class="ilu">${A[a]}</div><figcaption>${c} (ilustração)</figcaption></figure>`).join("");
  const url="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(x.q);
  const rows=t==="f"?[["Como reconhecer",x.rec],["Por onde começa",x.ini],["Mobilidade",`Na planta: <span class="mob ${x.pl}">${x.pl==="m"?"móvel":"pouco móvel"}</span> · No solo: <span class="mob ${x.so}">${x.soT}</span>`],["Fase mais exigente",x.ep],["Para lembrar",x.cur]]
  :[["Como reconhecer",x.rec],[t==="p"?"Onde olhar":"Por onde começa",x.ini],["Clima que favorece",x.cli],[t==="p"?"Ciclo":"Como se espalha",x.cic],["Curiosidade",x.cur]];
