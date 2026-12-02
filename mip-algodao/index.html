@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIP Algodão semanal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div class="wrap">
+<h1>MIP do algodão, semana a semana</h1>
+<p class="sub">Toque numa semana para ver o foco da entrada. Toque numa praga, doença ou deficiência para abrir a ficha completa; toque na imagem para ampliar.</p>
+<nav class="jump"><a href="#semanas">Semanas</a><a href="#regulador">Crescimento e regulador</a><a href="#guia">Guia visual</a><a href="#nutrientes">Mobilidade dos nutrientes</a></nav>
+<div class="ctl"><label for="em">Emergência do talhão</label><input type="date" id="em" value="2026-11-29"><span id="hoje"></span></div>
+<section id="semanas">
+<div class="ruler">
+ <div class="phases" id="phases"></div>
+ <div class="weeks" id="weeks" aria-label="Semanas"></div>
+ <div class="legend"><span><i style="background:rgba(255,207,63,.6)"></i>Bicudo é foco principal</span><span><i style="outline:2px dashed #ffcf3f;background:transparent"></i>Semana atual</span></div>
+</div>
+<div class="card" id="card"></div>
+</section>
+
+<section id="regulador">
+<h2 class="big">Crescimento e regulador</h2>
+<p class="sub">Até o cut-out, o alvo é entrenó de ~5 cm e crescimento de 0,8 a 1,2 cm/dia. Do florescimento em diante, o indicador principal é o número de nós acima da flor branca.</p>
+<div class="panel">
+ <h3>1. Crescimento diário e entrenó</h3>
+ <div class="form">
+  <label>Altura hoje (cm)<input id="h1" type="number" inputmode="decimal" value="62"></label>
+  <label>Altura na última medição (cm)<input id="h0" type="number" inputmode="decimal" value="55"></label>
+  <label>Dias entre medições<input id="dd" type="number" inputmode="numeric" value="7"></label>
+  <label>Nós hoje<input id="n1" type="number" inputmode="numeric" value="13"></label>
+  <label>Nós na última medição<input id="n0" type="number" inputmode="numeric" value="11"></label>
+ </div>
+ <div id="gro"></div>
+ <div class="scale"><div style="background:var(--bad)">&lt; 0,8 cm/dia: travado</div><div style="background:var(--ok)">0,8 a 1,2 cm/dia: faixa ideal</div><div style="background:#1f6fa8">&gt; 1,2 cm/dia: vigor alto (bom), segurar entrenó com regulador</div></div>
+ <p style="font-size:13px;color:var(--soft)">Valores de exemplo; troque pelos medidos no talhão.</p>
+</div>
+<div class="panel">
+ <h3>2. Nós acima da flor branca (NAWF)</h3>
+ <div class="nawf">
+  <svg viewBox="0 0 200 300" aria-label="Como contar nós acima da flor branca" id="nawfsvg"></svg>
+  <div>
+   <p><strong>Como contar:</strong> comece no primeiro nó do ponteiro que já tem uma folha pelo menos do tamanho de uma moeda; ele é o nó 1. Desça contando até o último nó antes da flor branca de primeira posição no ramo.</p>
+   <p>Exemplo do desenho: contou 6 nós e a flor branca está no 7º nó, então são <strong>6 nós acima da flor branca</strong>.</p>
+  </div>
+ </div>
+ <p style="margin-top:14px"><strong>Quantos nós você contou?</strong></p>
+ <div class="seg" id="nseg"></div>
+ <div id="nout"></div>
+</div>
+<div class="panel">
+ <h3>3. Capação (115 a 130 DAE)</h3>
+ <p>Na janela de capação, carrega-se nas doses de regulador para subir a flor branca até o ponteiro. A decisão depende da carga de estruturas, da umidade do solo e da chuva prevista.</p>
+ <div class="form">
+  <label>DAE do talhão<input id="cdae" type="number" inputmode="numeric"></label>
+  <label>Sistema<select id="csis"><option value="s">Sequeiro</option><option value="p">Pivô</option></select></label>
+  <label>Carga de estruturas (pegamento)<select id="ccar"><option value="b">Boa</option><option value="r">Baixa (perdas por apodrecimento ou pragas)</option></select></label>
+  <label>Chuva prevista<select id="cchu"><option value="s">Sim, chuvas adiante</option><option value="n">Pouca ou nenhuma</option></select></label>
+  <label>Umidade do solo<select id="cumi"><option value="b">Boa</option><option value="r">Reduzindo</option></select></label>
+ </div>
+ <div id="cout"></div>
+</div>
+</section>
+
+<section id="guia">
+ <h2 class="big">Guia visual</h2>
+ <p class="sub">Fichas completas: como reconhecer, por onde começa, clima que favorece, ciclo e níveis de atenção.</p>
+ <div class="tabs" id="tabs"><button data-t="p" class="sel">Pragas</button><button data-t="d">Doenças</button><button data-t="f">Deficiências</button></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section id="nutrientes">
+ <h2 class="big">Mobilidade dos nutrientes</h2>
+ <p class="sub">Móvel na planta: a planta tira das folhas velhas para mandar ao ponteiro, então o sintoma começa no terço inferior. Pouco móvel: o sintoma começa nas folhas novas e no ponteiro.</p>
+ <div class="panel"><table class="stack"><thead><tr><th>Nutriente</th><th>Na planta</th><th>No solo</th><th>Sintoma começa</th><th>Fase mais exigente</th></tr></thead><tbody id="mtab"></tbody></table></div>
+</section>
+<p class="foot">Imagens são ilustrações esquemáticas do sintoma típico; o botão "Ver fotos reais" abre uma busca de fotos fora do cartão. Níveis são referências práticas usadas no Cerrado: confirme com o protocolo da fazenda. Deficiências se confirmam com análise foliar e de solo. A fase real no campo vale mais que a data.</p>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="zoom" id="zoom"><button class="x" aria-label="Fechar">×</button><div id="zimg"></div></div>
+
+<script src="js/ilustracoes.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/fotos.js"></script>
+<script src="js/app.js"></script>
+</body></html>
