@@ -106,7 +106,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 .chip.am{border:2px solid #f5a524;background:light-dark(#fff1d6,#4a3510);box-shadow:0 0 0 2px rgba(245,165,36,.35)}
 .chip.bic{background:#d2301a;border-color:#d2301a;color:#fff;font-weight:700}
-.chip em{font:700 11px Inter;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:light-dark(#8a5300,#ffd27a);background:rgba(245,165,36,.22);border-radius:6px;padding:2px 6px}
+.chip{padding-right:18px}
+.chip em{margin-left:auto;margin-right:2px;white-space:nowrap;font:700 11px Inter;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:light-dark(#8a5300,#ffd27a);background:rgba(245,165,36,.22);border-radius:6px;padding:3px 9px}
 .chip.bic em{color:#fff;background:rgba(0,0,0,.25)}
 .amb{margin:10px 16px 0;padding:10px 14px;border-radius:12px;border:2px solid #f5a524;background:light-dark(#fff1d6,#4a3510);font-size:14px;line-height:1.4}
 #clima{flex-basis:100%;font-size:13px;color:#ffd27a}
