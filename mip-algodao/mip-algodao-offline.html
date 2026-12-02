@@ -107,6 +107,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 @media(prefers-reduced-motion:no-preference){.fi{animation:up .2s ease-out}@keyframes up{from{opacity:0;transform:translateY(10px)}}}
 .pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;cursor:zoom-in;display:block}
 .zoom img{max-width:96vw;max-height:96vh;border-radius:16px;object-fit:contain}
+
+.chip.am{border:2px solid #f5a524;background:light-dark(#fff1d6,#4a3510);box-shadow:0 0 0 2px rgba(245,165,36,.35)}
+.chip.am.k{background:var(--alert);color:#13231d}
+.chip em{font:700 11px Inter;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:light-dark(#8a5300,#ffd27a);background:rgba(245,165,36,.22);border-radius:6px;padding:2px 6px}
+.amb{margin:10px 16px 0;padding:10px 14px;border-radius:12px;border:2px solid #f5a524;background:light-dark(#fff1d6,#4a3510);font-size:14px;line-height:1.4}
+#clima{flex-basis:100%;font-size:13px;color:#ffd27a}
 </style></head><body>
 
 <div class="wrap">
@@ -114,6 +120,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <p class="sub">Toque numa semana para ver o foco da entrada. Toque numa praga, doença ou deficiência para abrir a ficha completa; toque na imagem para ampliar.</p>
 <nav class="jump"><a href="#semanas">Semanas</a><a href="#regulador">Crescimento e regulador</a><a href="#guia">Guia visual</a><a href="#nutrientes">Mobilidade dos nutrientes</a></nav>
 <div class="ctl"><label for="em">Emergência do talhão</label><input type="date" id="em" value="2026-11-29"><span id="hoje"></span></div>
+<div class="ctl"><label for="tm">Temp. média do dia (°C)</label><input type="number" id="tm" inputmode="decimal" placeholder="ex.: 29"><label for="ch">Última chuva</label><input type="date" id="ch"><span id="clima"></span></div>
 <section id="semanas">
 <div class="ruler">
  <div class="phases" id="phases"></div>
@@ -263,7 +270,8 @@ malvo:{n:"Mancha-alvo",s:"Corynespora cassiicola",q:"mancha alvo algodão Coryne
 ramu:{n:"Ramulose",s:"Colletotrichum gossypii var. cephalosporioides",q:"ramulose algodão sintoma superbrotamento",im:[["ramu","Lesões necróticas em forma de estrela"]],rec:"Manchas necróticas em forma de estrela nas folhas novas, que rasgam. Depois o ponteiro superbrota (envassouramento) e a planta fica baixa e copada.",ini:"Folhas novas do ponteiro, em reboleiras.",cli:"Chuvas frequentes e alta umidade, com temperaturas quentes.",cic:"Vem pela semente e por restos culturais; espalha com respingos de chuva.",cur:"Semente sadia e tratada é a primeira barreira.",lv:["Estrelas em plantas isoladas","Reboleiras com lesão no ponteiro após chuva","Superbrotamento em reboleiras"]},
 mang:{n:"Mancha-angular",s:"Xanthomonas citri pv. malvacearum",q:"mancha angular algodão bacteriose",im:[["mang","Manchas angulares encharcadas"]],rec:"Manchas angulares encharcadas, delimitadas pelas nervuras, que ficam marrons. Pode atingir caule e maçãs.",ini:"Folhas do baixeiro e médio após chuva com vento.",cli:"Chuva com vento, calor e alta umidade; ferimentos nas folhas.",cic:"Bactéria vem pela semente e restos culturais.",cur:"Fungicida não controla: o manejo é cultivar resistente e semente sadia.",lv:["Lesões isoladas","Lesões em várias plantas após chuva com vento","Lesões em maçãs e caule"]},
 alt:{n:"Alternária",s:"Alternaria macrospora",q:"mancha de alternaria algodão",im:[["alt","Manchas pequenas com anéis e borda arroxeada"]],rec:"Manchas pequenas marrons com anéis e borda arroxeada, em folhas velhas.",ini:"Folhas velhas de plantas estressadas.",cli:"Umidade acima de 80%, chuva frequente e 25 a 30 °C. Piora com falta de potássio.",cic:"Vem pela semente e restos culturais.",cur:"Muitas vezes é sinal de planta com fome de potássio.",lv:["Lesões isoladas","Lesões em folhas velhas de várias plantas","Desfolha"]},
-tomb:{n:"Tombamento (mela ou estrangulamento)",s:"Mela: Rhizoctonia solani, Pythium spp. | Estrangulamento: calor e seca no solo (não é doença)",q:"tombamento plântula algodão mela estrangulamento colo",im:[["tomb","Colo escuro e estrangulado; a plântula tomba"]],rec:"Arranque 10 plântulas tombadas e olhe o colo. MELA: lesão úmida, escura e amolecida, com raiz apodrecida e terra grudada; em reboleiras, em solo úmido. ESTRANGULAMENTO: colo fino, seco e ressecado, como um fio apertado, muitas vezes só do lado voltado ao sol; raiz sadia; plântula murcha em horas de calor, sem sinal de podridão.",ini:"Plântulas. Mela: só da emergência até a 1ª folha verdadeira começar a sair (antes de V1); depois disso a planta já se salvou e não há mais mela por excesso de chuva. Aparece em reboleiras de manchas baixas e úmidas. Estrangulamento por calor: vai até V2; solo exposto, sem palha, terras arenosas e linhas mais secas, nas horas mais quentes do dia.",cli:"Mela (até V1): solo frio e encharcado, chuva contínua, plantio fundo, compactação. Estrangulamento (até V2): falta de chuva, solo seco e quente (superfície acima de ~45 °C ao meio-dia), veranico logo após a emergência, pouca cobertura de palha.",cic:"Mela: fungos de solo, atacam enquanto o colo é tenro; o risco termina quando sai a 1ª folha verdadeira (V1). Estrangulamento: efeito físico do calor no colo tenro; vai até V2.",cur:"Tratamento de sementes protege contra a mela só até V1 e não resolve estrangulamento. Medida de campo: termômetro no solo, ao meio-dia, a 2 cm de profundidade. Se for calor, fungicida não adianta: palha, irrigação leve ou replantio.",lv:["Falhas pontuais, menos de 5% das plantas tombadas","5 a 15% tombadas, em reboleiras ou lado exposto das linhas","Mais de 15% de perda ou falhas seguidas que pedem avaliar replantio (confirmar a causa antes)"]},
+mela:{n:"Tombamento por mela",s:"Rhizoctonia solani, Pythium spp.",q:"mela tombamento plântula algodão Rhizoctonia Pythium",im:[["tomb","Colo escuro e podre; a plântula tomba"]],rec:"Arranque 10 plântulas tombadas e olhe o colo: lesão úmida, escura e amolecida, com raiz apodrecida e terra grudada. Em reboleiras.",ini:"Da emergência até a 1ª folha verdadeira começar a sair (antes de V1). Depois disso a planta já se salvou e não há mais mela por excesso de chuva. Reboleiras em manchas baixas e úmidas.",cli:"Solo frio e encharcado, chuva contínua, plantio fundo e compactação.",cic:"Fungos de solo que atacam enquanto o colo é tenro; o risco termina quando sai a 1ª folha verdadeira (V1).",cur:"O tratamento de sementes protege contra a mela só até V1. Se o colo estiver seco e fino, não é mela: veja Tombamento por estrangulamento.",lv:["Menos de 5% das plantas tombadas, pontual","5 a 15% tombadas, em reboleiras","Mais de 15% de perda ou falhas seguidas que pedem avaliar replantio (confirmar a causa antes)"]},
+estr:{n:"Tombamento por estrangulamento (calor)",s:"Calor e seca no solo; não é doença",q:"estrangulamento colo plântula algodão calor solo",im:[["tomb","Colo fino e seco, estrangulado pelo calor"]],rec:"Arranque 10 plântulas tombadas e olhe o colo: fino, seco e ressecado, como um fio apertado, muitas vezes só do lado voltado ao sol. Raiz sadia; a plântula murcha nas horas de calor, sem podridão.",ini:"Vai até V2. Solo exposto, sem palha, terras arenosas e linhas mais secas; começa nas horas mais quentes do dia.",cli:"Falta de chuva, solo seco e quente (superfície acima de ~45 °C ao meio-dia), veranico logo após a emergência e pouca palha.",cic:"Efeito físico do calor no colo tenro; vai até V2, quando o caule já endureceu.",cur:"Medida de campo: termômetro no solo, ao meio-dia, a 2 cm de profundidade. Fungicida não resolve: palha, irrigação leve ou replantio.",lv:["Menos de 5% das plantas tombadas, pontual","5 a 15% tombadas, no lado exposto das linhas","Mais de 15% de perda ou falhas seguidas que pedem avaliar replantio (confirmar a causa antes)"]},
 nema:{n:"Nematoides",s:"Meloidogyne incognita, Rotylenchulus reniformis",q:"nematoide algodão reboleira carijó galhas",im:[["nema","Raízes com galhas e folha com carijó"]],rec:"Reboleiras de plantas baixas. Meloidogyne: galhas nas raízes e folhas com clorose malhada (carijó). Reniforme: plantas baixas, sem galhas.",ini:"Reboleiras que se repetem nos mesmos pontos.",cli:"Solos arenosos e sucessão com hospedeiros; veranico deixa o sintoma mais visível.",cic:"Vivem no solo e se multiplicam nas raízes.",cur:"O momento é de mapear as reboleiras para amostrar solo e planejar a próxima safra.",lv:["Sem reboleiras","Reboleiras novas de plantas baixas ou carijó","Reboleiras grandes e crescendo"]},
 dazul:{n:"Doença-azul",s:"Vírus (CLRDV), transmitido pelo pulgão",q:"doença azul algodão sintoma",im:[["dazul","Folha verde-azulada, enrugada, bordas para baixo"]],rec:"Folhas verde-azuladas escuras, enrugadas, com bordas enroladas para baixo; entrenós curtos e nanismo.",ini:"Plantas isoladas onde o pulgão escapou, no início do ciclo.",cli:"Tempo seco que favorece o pulgão, tigueras e cultivar suscetível.",cic:"Transmitida pelo pulgão de planta para planta.",cur:"Cultivar resistente resolve; em suscetível o controle é do pulgão.",lv:["Nenhuma planta","Plantas isoladas: reforçar controle do pulgão","Reboleiras de plantas anãs"]},
 podr:{n:"Podridão de maçãs",s:"Fusarium, Colletotrichum, Lasiodiplodia e bactérias",q:"podridão de maçãs algodão",im:[["podr","Maçã do baixeiro escura e com mofo"]],rec:"Maçãs do baixeiro escuras e apodrecidas, com mofo.",ini:"Terço inferior, em lavoura fechada.",cli:"Chuva contínua, dossel fechado e danos de insetos nas maçãs.",cic:"Vários fungos e bactérias que entram por ferimentos.",cur:"Regulador bem feito e controle de percevejo reduzem a podridão.",lv:["Maçãs isoladas","Maçãs do baixeiro escurecendo após chuva contínua","Perda de várias maçãs por planta"]}};
@@ -281,8 +289,8 @@ Mn:{n:"Manganês (Mn)",pl:"p",so:"p",soT:"depende do pH (calagem alta reduz)",q:
 const PH=[["VE–V2",2],["V3–V6",3],["B1",3],["F1–flor",5],["Pré cut-out",4],["Capação–abertura",4]];
 const R="r:";
 const W=[
-["VE–cotilédone",[["elas","Elasmo"],["rosca","Lagarta-rosca"],["tri","Tripes"]],["tomb"],[],["Estande e falhas","Mato inicial","Tombadas: arrancar e ver o colo (mela ou estrangulamento) até sair a 1ª folha verdadeira"],"Contar estande e falhas por metro; cavar ao redor das plantas cortadas."],
-["V1–V2",[["tri","Tripes"],["elas","Elasmo"],["pul","Pulgão"],["mb","Mosca-branca"],["spod","Spodoptera"]],["tomb"],[],["Estande final","Escapes da pré","Tombadas em V1–V2: só estrangulamento por calor (colo seco); mela já não ocorre"],"Efeito do tratamento de sementes começa a cair."],
+["VE–cotilédone",[["elas","Elasmo"],["rosca","Lagarta-rosca"],["tri","Tripes"]],["mela","estr"],[],["Estande e falhas","Mato inicial","Tombadas: arrancar e ver o colo (mela ou estrangulamento) até sair a 1ª folha verdadeira"],"Contar estande e falhas por metro; cavar ao redor das plantas cortadas."],
+["V1–V2",[["tri","Tripes"],["elas","Elasmo"],["pul","Pulgão"],["mb","Mosca-branca"],["spod","Spodoptera"]],["estr"],[],["Estande final","Escapes da pré","Tombadas em V1–V2: só estrangulamento por calor (colo seco); mela já não ocorre"],"Efeito do tratamento de sementes começa a cair."],
 ["V3–V4",[["pul","Pulgão",1],["tri","Tripes"],["bro","Broca-da-raiz"],["spod","Spodoptera"]],["ramu","nema","dazul"],["N","P","Zn"],[],"Pulgão no ponteiro é o ponto da semana."],
 ["V4–V5",[["pul","Pulgão"],["mb","Mosca-branca"],["aca","Ácaro-rajado"],["spod","Spodoptera"]],["ramu","mang","dazul"],["N","P","Zn","Mn"],[R+"Início da medição de altura (a partir de V4): medir a cada visita"],"Instalar armadilhas de bicudo nas bordaduras."],
 ["V6–pré-B1",[["bic","Bicudo nas bordas",1],["pul","Pulgão"],["aca","Ácaros"],["spod","Spodoptera"],["rach","Falsa-medideira (rara)"]],["ramu","mang","ralu"],["N","Zn","S"],[R+"Regulador: entrenó alvo ~5 cm"],"Bicudo entra pelas bordas: armadilhas + primeiras linhas."],
@@ -302,6 +310,17 @@ const W=[
 ["C1 – 1ª maçã aberta",[["mb","Mosca-branca",1],["pul","Pulgão",1],["bic","Bicudo"]],["podr"],[],["% de maçãs abertas"],"Pluma exposta: melada mancha a fibra."],
 ["Abertura",[["mb","Mosca-branca"],["pul","Pulgão"],["bic","Bicudo pré-colheita",1]],[],[],["Desfolha com ~60% das maçãs abertas"],"Acompanhar % de abertura para a desfolha."],
 ["Abertura até colheita",[["bic","Bicudo: soqueira",1]],[],[],["Desfolha e colheita"],"Destruir soqueira no prazo do vazio sanitário."]];
+
+/* Tendência por clima: T = temperatura média do dia (°C), d = dias desde a última chuva (0 = choveu hoje).
+   Referências práticas, a validar com o protocolo da fazenda. */
+const RISCO={
+ pul:(T,d)=>d>=5&&T>=20, mb:(T,d)=>d>=7&&T>=25, aca:(T,d)=>d>=7&&T>=27, tri:(T,d)=>d>=5,
+ elas:(T,d)=>d>=5&&T>=26, spod:(T,d)=>d>=7&&T>=25, chl:(T,d)=>d>=5&&T>=25, bic:(T,d)=>d<=3&&T>=25,
+ rosca:(T,d)=>d<=2, dazul:(T,d)=>d>=7, nema:(T,d)=>d>=10,
+ ralu:(T,d)=>d<=3&&T>=20&&T<=30, malvo:(T,d)=>d<=2&&T>=25&&T<30, ramu:(T,d)=>d<=2&&T>=28,
+ mang:(T,d)=>d<=1&&T>=26, alt:(T,d)=>d<=2&&T>=25&&T<=30, podr:(T,d)=>d<=2,
+ mela:(T,d)=>d<=2&&T<=24, estr:(T,d)=>d>=4&&T>=30
+};
 
 /* MIP Algodão — fotos reais por item (chave igual à de dados.js) */
 /* Exemplo:
@@ -335,7 +354,7 @@ function ficha(t,k){
  $("#sheet").innerHTML=`<div class="fi"><div class="top"><div><b>${t==="f"?"Deficiência de "+x.n:x.n}</b>${x.s?`<i>${x.s}</i>`:""}</div><button class="x" data-close aria-label="Fechar">×</button></div>
  <div class="pics">${pics}</div>
  <a class="photo" href="${url}" target="_blank" rel="noopener">Ver fotos reais <span>abre busca de imagens fora do cartão</span></a>
- <div class="lv"><div class="a"><strong>Abaixo do dano</strong>${x.lv[0]}</div><div class="b"><strong>Atenção</strong>${x.lv[1]}</div><div class="c"><strong>Grave</strong>${x.lv[2]}</div></div>
+ ${t!=="f"&&favor(k)?`<div class="amb">Pelo clima informado (${f1(clima().T)} °C, ${clima().dias} dia(s) sem chuva), este problema tende a aparecer agora.</div>`:""}<div class="lv"><div class="a"><strong>Abaixo do dano</strong>${x.lv[0]}</div><div class="b"><strong>Atenção</strong>${x.lv[1]}</div><div class="c"><strong>Grave</strong>${x.lv[2]}</div></div>
  <div class="rows">${rows.map(r=>`<div><strong>${r[0]}</strong>${r[1]}</div>`).join("")}</div></div>`;
  $("#sheet").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";$("#sheet .x").focus()}
 function closeSheet(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
@@ -350,7 +369,9 @@ function rulers(){
  const cw=curWeek();
  $("#weeks").innerHTML=W.map((w,i)=>`<button class="${bicKey(i)?"b ":""}${i===cw.w?"now ":""}${i===sel?"sel":""}" data-i="${i}" aria-pressed="${i===sel}" aria-label="Semana ${i+1}">${i===20?"21+":i+1}</button>`).join("");
  $("#hoje").textContent=cw.dae<0?`Emergência em ${-cw.dae} dia(s)`:`Hoje: ${cw.dae} DAE · semana ${cw.w+1}`}
-const chip=(t,k,label,prio)=>`<button class="chip${prio?" k":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span></button>`;
+const clima=()=>{const T=parseFloat(($("#tm").value||"").replace(",",".")),c=$("#ch").value;if(!(T>-10)||!c)return null;const[y,m,d]=c.split("-").map(Number),h=new Date();h.setHours(0,0,0,0);const dias=Math.max(0,Math.round((h-new Date(y,m-1,d))/864e5));return{T,dias}};
+const favor=k=>{const c=clima();return !!(c&&RISCO[k]&&RISCO[k](c.T,c.dias))};
+const chip=(t,k,label,prio)=>`<button class="chip${prio?" k":""}${t!=="f"&&favor(k)?" am":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span>${t!=="f"&&favor(k)?"<em>favorecido</em>":""}</button>`;
 const block=(title,items)=>items.length?`<div class="sec"><h3>${title}</h3><div class="chips">${items.join("")}</div></div>`:"";
 function card(){
  const w=W[sel],[a,b]=range(sel),d0=add(emD(),a),per=b?`${fmt(d0)} a ${fmt(add(emD(),b))}`:`a partir de ${fmt(d0)}`;
@@ -360,6 +381,12 @@ function card(){
  block("Deficiências mais comuns nesta fase",w[3].map(k=>chip("f",k,F[k].n)))+
  (w[4].length?`<div class="sec"><h3>Crescimento e outros pontos</h3><div class="chips">${w[4].map(x=>x.startsWith(R)?`<a class="tag r" href="#regulador">${x.slice(2)}</a>`:`<span class="tag">${x}</span>`).join("")}</div></div>`:"")+
  `<div class="tip">${w[5]}</div>`}
+function climaTxt(){const c=clima(),el=$("#clima");try{localStorage.setItem("mipClima",JSON.stringify([$("#tm").value,$("#ch").value]))}catch(e){}
+ if(!c){el.textContent="Informe temperatura e última chuva para destacar em âmbar o que tende a aparecer.";return}
+ const ks=[...Object.keys(P),...Object.keys(D)].filter(favor).map(k=>(P[k]||D[k]).n);
+ el.textContent=`${f1(c.T)} °C · ${c.dias===0?"choveu hoje":c.dias+" dia(s) sem chuva"} → favorece: ${ks.length?ks.join(", "):"nenhum problema em especial"}.`}
+["#tm","#ch"].forEach(id=>$(id).addEventListener("input",()=>{climaTxt();card()}));
+try{const v=JSON.parse(localStorage.getItem("mipClima")||"null");if(v){$("#tm").value=v[0];$("#ch").value=v[1]}}catch(e){}
 function go(i){sel=Math.max(0,Math.min(20,i));rulers();card()}
 $("#weeks").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 $("#card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="pv")go(sel-1);else if(b.id==="nx")go(sel+1);else if(b.dataset.k)ficha(b.dataset.t,b.dataset.k)});
@@ -428,5 +455,5 @@ function cap(){
 ["#cdae","#csis","#ccar","#cchu","#cumi"].forEach(id=>$(id).addEventListener("input",()=>{cap();nseg()}));
 em.addEventListener("change",()=>{try{localStorage.setItem("mipEm",em.value)}catch(e){}const c=curWeek();$("#cdae").value=Math.max(0,c.dae);cap();go(c.w<0?0:c.w)});
 const c0=curWeek();$("#cdae").value=Math.max(0,c0.dae);
-go(c0.w<0?0:c0.w);gal();growth();nseg();cap();
+go(c0.w<0?0:c0.w);climaTxt();gal();growth();nseg();cap();
 </script></body></html>

@@ -21,7 +21,7 @@ function ficha(t,k){
  $("#sheet").innerHTML=`<div class="fi"><div class="top"><div><b>${t==="f"?"Deficiência de "+x.n:x.n}</b>${x.s?`<i>${x.s}</i>`:""}</div><button class="x" data-close aria-label="Fechar">×</button></div>
  <div class="pics">${pics}</div>
  <a class="photo" href="${url}" target="_blank" rel="noopener">Ver fotos reais <span>abre busca de imagens fora do cartão</span></a>
- <div class="lv"><div class="a"><strong>Abaixo do dano</strong>${x.lv[0]}</div><div class="b"><strong>Atenção</strong>${x.lv[1]}</div><div class="c"><strong>Grave</strong>${x.lv[2]}</div></div>
+ ${t!=="f"&&favor(k)?`<div class="amb">Pelo clima informado (${f1(clima().T)} °C, ${clima().dias} dia(s) sem chuva), este problema tende a aparecer agora.</div>`:""}<div class="lv"><div class="a"><strong>Abaixo do dano</strong>${x.lv[0]}</div><div class="b"><strong>Atenção</strong>${x.lv[1]}</div><div class="c"><strong>Grave</strong>${x.lv[2]}</div></div>
  <div class="rows">${rows.map(r=>`<div><strong>${r[0]}</strong>${r[1]}</div>`).join("")}</div></div>`;
  $("#sheet").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";$("#sheet .x").focus()}
 function closeSheet(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
@@ -36,7 +36,9 @@ function rulers(){
  const cw=curWeek();
  $("#weeks").innerHTML=W.map((w,i)=>`<button class="${bicKey(i)?"b ":""}${i===cw.w?"now ":""}${i===sel?"sel":""}" data-i="${i}" aria-pressed="${i===sel}" aria-label="Semana ${i+1}">${i===20?"21+":i+1}</button>`).join("");
  $("#hoje").textContent=cw.dae<0?`Emergência em ${-cw.dae} dia(s)`:`Hoje: ${cw.dae} DAE · semana ${cw.w+1}`}
-const chip=(t,k,label,prio)=>`<button class="chip${prio?" k":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span></button>`;
+const clima=()=>{const T=parseFloat(($("#tm").value||"").replace(",",".")),c=$("#ch").value;if(!(T>-10)||!c)return null;const[y,m,d]=c.split("-").map(Number),h=new Date();h.setHours(0,0,0,0);const dias=Math.max(0,Math.round((h-new Date(y,m-1,d))/864e5));return{T,dias}};
+const favor=k=>{const c=clima();return !!(c&&RISCO[k]&&RISCO[k](c.T,c.dias))};
+const chip=(t,k,label,prio)=>`<button class="chip${prio?" k":""}${t!=="f"&&favor(k)?" am":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span>${t!=="f"&&favor(k)?"<em>favorecido</em>":""}</button>`;
 const block=(title,items)=>items.length?`<div class="sec"><h3>${title}</h3><div class="chips">${items.join("")}</div></div>`:"";
 function card(){
  const w=W[sel],[a,b]=range(sel),d0=add(emD(),a),per=b?`${fmt(d0)} a ${fmt(add(emD(),b))}`:`a partir de ${fmt(d0)}`;
@@ -46,6 +48,12 @@ function card(){
  block("Deficiências mais comuns nesta fase",w[3].map(k=>chip("f",k,F[k].n)))+
  (w[4].length?`<div class="sec"><h3>Crescimento e outros pontos</h3><div class="chips">${w[4].map(x=>x.startsWith(R)?`<a class="tag r" href="#regulador">${x.slice(2)}</a>`:`<span class="tag">${x}</span>`).join("")}</div></div>`:"")+
  `<div class="tip">${w[5]}</div>`}
+function climaTxt(){const c=clima(),el=$("#clima");try{localStorage.setItem("mipClima",JSON.stringify([$("#tm").value,$("#ch").value]))}catch(e){}
+ if(!c){el.textContent="Informe temperatura e última chuva para destacar em âmbar o que tende a aparecer.";return}
+ const ks=[...Object.keys(P),...Object.keys(D)].filter(favor).map(k=>(P[k]||D[k]).n);
+ el.textContent=`${f1(c.T)} °C · ${c.dias===0?"choveu hoje":c.dias+" dia(s) sem chuva"} → favorece: ${ks.length?ks.join(", "):"nenhum problema em especial"}.`}
+["#tm","#ch"].forEach(id=>$(id).addEventListener("input",()=>{climaTxt();card()}));
+try{const v=JSON.parse(localStorage.getItem("mipClima")||"null");if(v){$("#tm").value=v[0];$("#ch").value=v[1]}}catch(e){}
 function go(i){sel=Math.max(0,Math.min(20,i));rulers();card()}
 $("#weeks").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
 $("#card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="pv")go(sel-1);else if(b.id==="nx")go(sel+1);else if(b.dataset.k)ficha(b.dataset.t,b.dataset.k)});
@@ -114,4 +122,4 @@ function cap(){
 ["#cdae","#csis","#ccar","#cchu","#cumi"].forEach(id=>$(id).addEventListener("input",()=>{cap();nseg()}));
 em.addEventListener("change",()=>{try{localStorage.setItem("mipEm",em.value)}catch(e){}const c=curWeek();$("#cdae").value=Math.max(0,c.dae);cap();go(c.w<0?0:c.w)});
 const c0=curWeek();$("#cdae").value=Math.max(0,c0.dae);
-go(c0.w<0?0:c0.w);gal();growth();nseg();cap();
+go(c0.w<0?0:c0.w);climaTxt();gal();growth();nseg();cap();
