@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIP Algodão semanal</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>/* MIP Algodão — estilos */
+/* VOICE: ferramenta de campo do técnico, direta, legível ao sol
+   IDEA: caderno de campo do monitor: semana, ficha de cada problema, régua do regulador
+   PICTURE: régua do ciclo + cartão da semana + fichas ilustradas que abrem em tela cheia
+   COLOUR/TYPE: verde-folha profundo, branco algodão, amarelo de alerta, semáforo nos níveis; Archivo + Inter
+   LAYOUT: atalhos, semanas, crescimento e regulador, guia visual; ficha em painel sobreposto */
+:root{color-scheme:light dark;--bg:light-dark(#0f3d2e,#08211a);--card:light-dark(#ffffff,#12302a);--ink:light-dark(#13231d,#e9f2ee);--soft:light-dark(#5b6d66,#9fb4ac);--line:light-dark(#e3ebe7,#24463d);--pane:light-dark(#f2f7f4,#0d2620);--art:#e6efe9;--leaf:#2f8f5b;--alert:#ffcf3f;--ok:#2f8f5b;--warn:#e0a400;--bad:#d2442f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+.wrap{max-width:820px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+h1{font:800 clamp(26px,6vw,38px)/1.05 Archivo,sans-serif;color:#fff;margin:4px 0 6px;text-wrap:balance}
+h2.big{font:800 26px/1.1 Archivo;color:#fff;margin:34px 0 6px}
+.sub{color:#cfe3da;margin:0 0 14px;font-size:15px}
+.jump{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.jump a{flex:none;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 16px;font:600 14px Inter}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#cfe3da;font-size:14px;margin-bottom:14px}
+input,select{font:16px Inter;padding:8px 10px;border-radius:10px;border:1px solid var(--line);min-height:44px;background:var(--card);color:var(--ink)}
+.ruler{background:rgba(255,255,255,.07);border-radius:16px;padding:14px 12px 10px}
+.phases{display:flex;gap:3px;margin-bottom:8px}
+.phases div{flex:var(--w);font:600 11px Inter;color:#cfe3da;text-align:center;padding:4px 2px;border-radius:6px;background:rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weeks{display:flex;gap:3px}
+.weeks button{flex:1;height:44px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font:700 12px Archivo;cursor:pointer;padding:0}
+.weeks button.b{background:rgba(255,207,63,.35)}
+.weeks button.now{outline:2px dashed var(--alert);outline-offset:1px}
+.weeks button.sel{background:var(--alert);color:#13231d}
+button:focus-visible,a:focus-visible{outline:3px solid var(--alert)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#cfe3da;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.card{background:var(--card);border-radius:20px;margin-top:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.head{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.wk{font:800 42px/1 Archivo;color:var(--leaf)}
+.wk small{display:block;font:600 12px Inter;color:var(--soft)}
+.ph{font:700 20px/1.15 Archivo}
+.meta{color:var(--soft);font-size:14px}
+.nav{display:flex;gap:6px}
+.nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 20px Archivo;cursor:pointer}
+.nav button:disabled{opacity:.3}
+.sec{padding:14px 18px 6px}
+.sec h3{font:700 13px Inter;color:var(--soft);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 14px 4px 4px;font:500 15px Inter;min-height:44px;cursor:pointer;text-align:left}
+.chip svg{width:36px;height:36px;border-radius:50%;background:var(--art);flex:none}
+.chip.k{background:var(--alert);border-color:var(--alert);color:#13231d;font-weight:700}
+.tag{display:inline-block;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--ink)}
+.tag.r{border:1px solid var(--leaf);background:light-dark(#e9f5ee,#123a2c)}
+.tip{padding:12px 18px 16px;font-size:14px;color:var(--soft);border-top:1px solid var(--line);margin-top:8px}
+.panel{background:var(--card);border-radius:20px;padding:18px;margin-top:14px}
+.panel h3{font:700 19px Archivo;margin:0 0 8px}
+.panel p{margin:6px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.out{border-radius:14px;padding:14px;margin-top:10px;background:var(--pane);border-left:6px solid var(--soft)}
+.out b{font:700 18px Archivo;display:block}
+.out.ok{border-color:var(--ok)}.out.warn{border-color:var(--warn)}.out.bad{border-color:var(--bad)}
+.big{font:800 clamp(34px,8vw,48px)/1 Archivo}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-width:52px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 16px Archivo;cursor:pointer;padding:0 12px}
+.seg button.sel{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:10px;font-size:13px}
+.scale div{border-radius:10px;padding:8px;color:#fff}
+.nawf{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center}
+.nawf svg{width:200px;height:300px;background:var(--art);border-radius:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 15px Inter;cursor:pointer}
+.tabs button.sel{background:#fff;color:#0f3d2e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.tile{background:var(--card);border:0;border-radius:16px;padding:10px;cursor:pointer;color:var(--ink);font:600 14px Inter;text-align:center}
+.tile svg{width:100%;aspect-ratio:1;border-radius:12px;background:var(--art);display:block;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}
+.mob{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.mob.m{background:#d8efe0;color:#1f6b3c}.mob.p{background:#fde7c4;color:#8a5a00}
+/* ficha */
+.sheet{position:fixed;inset:0;background:rgba(4,20,14,.72);display:none;z-index:9;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 12px 24px}
+.sheet.on{display:block}
+.fi{max-width:760px;margin:0 auto;background:var(--card);border-radius:22px;overflow:hidden}
+.fi .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.fi .top b{font:800 22px/1.1 Archivo}.fi .top i{display:block;font:italic 14px Inter;color:var(--soft)}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 22px Inter;cursor:pointer;flex:none}
+.pics{display:flex;gap:10px;padding:14px 16px 4px;overflow-x:auto}
+.pics figure{margin:0;flex:none;width:min(300px,70vw)}
+.pics svg{width:100%;aspect-ratio:1;border-radius:16px;background:var(--art);display:block}
+.pics figure:has(.ilu){width:min(120px,36vw)}
+.pics figure:has(.ilu) figcaption{font-size:12px}
+.pics figcaption{font-size:13px;color:var(--soft);margin-top:4px}
+.photo{display:flex;align-items:center;gap:10px;margin:6px 16px 0;padding:12px 14px;border-radius:14px;background:var(--pane);color:var(--ink);text-decoration:none;font-weight:600;min-height:44px}
+.photo span{color:var(--soft);font-weight:400;font-size:13px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 16px 4px}
+.lv div{border-radius:12px;padding:10px;font-size:14px;line-height:1.35}
+.lv div strong{display:block;font:700 13px Inter;margin-bottom:3px}
+.lv .a{background:light-dark(#e3f3e8,#173d2b)}.lv .b{background:light-dark(#fff3cc,#3d3410)}.lv .c{background:light-dark(#fde0da,#46201a)}
+.rows{padding:6px 16px 18px}
+.rows div{padding:10px 0;border-bottom:1px solid var(--line)}
+.rows div:last-child{border:0}
+.rows strong{display:block;font:700 13px Inter;color:var(--soft);margin-bottom:2px}
+.zoom{position:fixed;inset:0;z-index:10;background:#0b1d16;display:none;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
+.zoom.on{display:flex}.zoom svg{width:min(96vw,96vh);height:min(96vw,96vh);border-radius:16px;background:var(--art)}
+.zoom .x{position:absolute;top:12px;right:12px;color:#fff;border-color:#fff}
+.foot{color:#cfe3da;font-size:13px;margin-top:18px}
+@media(max-width:600px){.phases div{font-size:10px}.weeks button{font-size:10px;height:40px}.head{grid-template-columns:auto 1fr}.head .nav{grid-column:1/-1}.head .nav button{flex:1}.lv{grid-template-columns:1fr}.nawf{grid-template-columns:1fr}.nawf svg{margin:0 auto}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--soft)}}
+@media(prefers-reduced-motion:no-preference){.fi{animation:up .2s ease-out}@keyframes up{from{opacity:0;transform:translateY(10px)}}}
+.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;cursor:zoom-in;display:block}
+.zoom img{max-width:96vw;max-height:96vh;border-radius:16px;object-fit:contain}
+</style></head><body>
+
+<div class="wrap">
+<h1>MIP do algodão, semana a semana</h1>
+<p class="sub">Toque numa semana para ver o foco da entrada. Toque numa praga, doença ou deficiência para abrir a ficha completa; toque na imagem para ampliar.</p>
+<nav class="jump"><a href="#semanas">Semanas</a><a href="#regulador">Crescimento e regulador</a><a href="#guia">Guia visual</a><a href="#nutrientes">Mobilidade dos nutrientes</a></nav>
+<div class="ctl"><label for="em">Emergência do talhão</label><input type="date" id="em" value="2026-11-29"><span id="hoje"></span></div>
+<section id="semanas">
+<div class="ruler">
+ <div class="phases" id="phases"></div>
+ <div class="weeks" id="weeks" aria-label="Semanas"></div>
+ <div class="legend"><span><i style="background:rgba(255,207,63,.6)"></i>Bicudo é foco principal</span><span><i style="outline:2px dashed #ffcf3f;background:transparent"></i>Semana atual</span></div>
+</div>
+<div class="card" id="card"></div>
+</section>
+
+<section id="regulador">
+<h2 class="big">Crescimento e regulador</h2>
+<p class="sub">Até o cut-out, o alvo é entrenó de ~5 cm e crescimento de 0,8 a 1,2 cm/dia. Do florescimento em diante, o indicador principal é o número de nós acima da flor branca.</p>
+<div class="panel">
+ <h3>1. Crescimento diário e entrenó</h3>
+ <p class="sub">Comece a medir a altura das plantas a partir de V4 (semana V4–V5) e repita a cada visita.</p>
+ <div class="form">
+  <label>Altura hoje (cm)<input id="h1" type="number" inputmode="decimal" value="62"></label>
+  <label>Altura na última medição (cm)<input id="h0" type="number" inputmode="decimal" value="55"></label>
+  <label>Dias entre medições<input id="dd" type="number" inputmode="numeric" value="7"></label>
+  <label>Nós hoje<input id="n1" type="number" inputmode="numeric" value="13"></label>
+  <label>Nós na última medição<input id="n0" type="number" inputmode="numeric" value="11"></label>
+ </div>
+ <div id="gro"></div>
+ <div class="scale"><div style="background:var(--bad)">&lt; 0,8 cm/dia: travado</div><div style="background:var(--ok)">0,8 a 1,2 cm/dia: faixa ideal</div><div style="background:#1f6fa8">&gt; 1,2 cm/dia: vigor alto (bom), segurar entrenó com regulador</div></div>
+ <p style="font-size:13px;color:var(--soft)">Valores de exemplo; troque pelos medidos no talhão.</p>
+</div>
+<div class="panel">
+ <h3>2. Nós acima da flor branca (NAWF)</h3>
+ <div class="nawf">
+  <svg viewBox="0 0 200 300" aria-label="Como contar nós acima da flor branca" id="nawfsvg"></svg>
+  <div>
+   <p><strong>Como contar:</strong> comece no primeiro nó do ponteiro que já tem uma folha pelo menos do tamanho de uma moeda; ele é o nó 1. Desça contando até o último nó antes da flor branca de primeira posição no ramo.</p>
+   <p>Exemplo do desenho: contou 6 nós e a flor branca está no 7º nó, então são <strong>6 nós acima da flor branca</strong>.</p>
+  </div>
+ </div>
+ <p style="margin-top:14px"><strong>Quantos nós você contou?</strong></p>
+ <div class="seg" id="nseg"></div>
+ <div id="nout"></div>
+</div>
+<div class="panel">
+ <h3>3. Capação (115 a 130 DAE)</h3>
+ <p>Na janela de capação, carrega-se nas doses de regulador para subir a flor branca até o ponteiro. A decisão depende da carga de estruturas, da umidade do solo e da chuva prevista.</p>
+ <div class="form">
+  <label>DAE do talhão<input id="cdae" type="number" inputmode="numeric"></label>
+  <label>Sistema<select id="csis"><option value="s">Sequeiro</option><option value="p">Pivô</option></select></label>
+  <label>Carga de estruturas (pegamento)<select id="ccar"><option value="b">Boa</option><option value="r">Baixa (perdas por apodrecimento ou pragas)</option></select></label>
+  <label>Chuva prevista<select id="cchu"><option value="s">Sim, chuvas adiante</option><option value="n">Pouca ou nenhuma</option></select></label>
+  <label>Umidade do solo<select id="cumi"><option value="b">Boa</option><option value="r">Reduzindo</option></select></label>
+ </div>
+ <div id="cout"></div>
+</div>
+</section>
+
+<section id="guia">
+ <h2 class="big">Guia visual</h2>
+ <p class="sub">Fichas completas: como reconhecer, por onde começa, clima que favorece, ciclo e níveis de atenção.</p>
+ <div class="tabs" id="tabs"><button data-t="p" class="sel">Pragas</button><button data-t="d">Doenças</button><button data-t="f">Deficiências</button></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section id="nutrientes">
+ <h2 class="big">Mobilidade dos nutrientes</h2>
+ <p class="sub">Móvel na planta: a planta tira das folhas velhas para mandar ao ponteiro, então o sintoma começa no terço inferior. Pouco móvel: o sintoma começa nas folhas novas e no ponteiro.</p>
+ <div class="panel"><table class="stack"><thead><tr><th>Nutriente</th><th>Na planta</th><th>No solo</th><th>Sintoma começa</th><th>Fase mais exigente</th></tr></thead><tbody id="mtab"></tbody></table></div>
+</section>
+<p class="foot">Imagens são ilustrações esquemáticas do sintoma típico; o botão "Ver fotos reais" abre uma busca de fotos fora do cartão. Níveis são referências práticas usadas no Cerrado: confirme com o protocolo da fazenda. Deficiências se confirmam com análise foliar e de solo. A fase real no campo vale mais que a data.</p>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="zoom" id="zoom"><button class="x" aria-label="Fechar">×</button><div id="zimg"></div></div>
+
+<script>/* MIP Algodão — ilustrações SVG (objeto A: chave → SVG) */
+const LF="M50 74C28 82 4 68 12 46C16 34 30 34 34 40C24 24 32 6 50 6C68 6 76 24 66 40C70 34 84 34 88 46C96 68 72 82 50 74Z";
+const VE="M50 74L50 14M50 74L18 50M50 74L82 50M50 44L36 30M50 44L64 30";
+const sv=b=>`<svg viewBox="0 0 100 100" aria-hidden="true">${b}</svg>`;
+const leaf=(f,v,x="",st="#2d6b3c")=>`<path d="M50 74V97" stroke="#5b8a3c" stroke-width="3"/><path d="${LF}" fill="${f}" stroke="${st}" stroke-width="1.5"/><path d="${VE}" stroke="${v}" stroke-width="1.5" fill="none"/>${x}`;
+const G="#4fa865",GV="#2f7a44";
+const pts=[[30,48],[42,30],[60,26],[70,50],[56,58],[38,62],[24,56],[62,40],[46,50],[78,58]];
+const dots=(n,fn)=>pts.slice(0,n).map(([x,y])=>fn(x,y)).join("");
+const star=(x,y,r)=>{let p=[];for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,rr=k%2?r*.4:r;p.push((x+rr*Math.cos(a)).toFixed(1)+","+(y+rr*Math.sin(a)).toFixed(1))}return`<polygon points="${p.join(" ")}" fill="#6b4a2e"/>`};
+const legs=(x,y,n,c)=>Array.from({length:n},(_,k)=>{const dx=(k-(n-1)/2)*9;return`<path d="M${x+dx} ${y}l${-4+k*2} 12M${x+dx} ${y-8}l${-4+k*2} -12" stroke="${c}" stroke-width="2" fill="none"/>`}).join("");
+const bg=`<rect width="100" height="100" fill="#d9ead9"/><path d="M0 78Q50 66 100 80V100H0Z" fill="#c4dcc4"/>`;
+const soil=`<rect width="100" height="100" fill="#e8dcc6"/><path d="M0 70H100V100H0Z" fill="#a07b52"/>`;
+const cat=(c,s,h,arch,extra="",back=bg)=>sv(back+Array.from({length:9},(_,k)=>{const x=16+k*8,y=arch?60-Math.sin(k/8*Math.PI)*arch:60-Math.sin(k*.9)*3;const foot=!(arch&&k>1&&k<7);return`<circle cx="${x}" cy="${y.toFixed(1)}" r="7" fill="${c}" stroke="rgba(0,0,0,.25)"/><path d="M${x-5} ${(y-2).toFixed(1)}h10" stroke="${s}" stroke-width="1.4"/>`+(foot?`<path d="M${x} ${(y+7).toFixed(1)}v4" stroke="#333" stroke-width="1.6"/>`:"")}).join("")+`<circle cx="88" cy="58" r="6.5" fill="${h}"/><circle cx="90" cy="56" r="1.3" fill="#111"/>`+extra);
+const moth=(fw,hw,mk)=>sv(`<rect width="100" height="100" fill="#ece7db"/><path d="M50 42L16 74Q32 82 48 64Z" fill="${hw}"/><path d="M50 42L84 74Q68 82 52 64Z" fill="${hw}"/><path d="M50 30L8 58Q24 68 48 52Z" fill="${fw}" stroke="rgba(0,0,0,.25)"/><path d="M50 30L92 58Q76 68 52 52Z" fill="${fw}" stroke="rgba(0,0,0,.25)"/>${mk}<ellipse cx="50" cy="50" rx="4.5" ry="17" fill="#5a4a3a"/><path d="M48 34l-9 -16M52 34l9 -16" stroke="#5a4a3a" stroke-width="1.2"/>`);
+const mini=(x,y,s,c)=>`<g transform="translate(${x-50*s} ${y-74*s}) scale(${s})"><path d="${LF}" fill="${c}" stroke="#2d6b3c" stroke-width="2"/></g>`;
+const A={
+bic:sv(bg+`${legs(56,62,3,"#4a3d30")}<ellipse cx="58" cy="52" rx="24" ry="15" fill="#8a7763"/><ellipse cx="58" cy="48" rx="20" ry="9" fill="#a8947c"/><path d="M58 38v28" stroke="#6b5a48"/><circle cx="32" cy="50" r="8" fill="#7a6855"/><path d="M26 52L6 66" stroke="#5c4b3b" stroke-width="4" stroke-linecap="round"/><path d="M14 61l-4 -10l-4 2M17 59l-2 -11l-4 1" stroke="#5c4b3b" stroke-width="1.5" fill="none"/><circle cx="30" cy="47" r="1.6" fill="#111"/>`),
+bicB:sv(`<rect width="100" height="100" fill="#e6efe2"/><path d="M50 100V70" stroke="#5b8a3c" stroke-width="3"/><path d="M50 70L30 28L50 40L70 28Z" fill="#6fae4a" stroke="#3d7a2a" stroke-width="2"/><path d="M38 40L28 18M62 40L72 18M50 40V14" stroke="#4d8a32" stroke-width="2"/><circle cx="50" cy="56" r="13" fill="#9ccc6a" stroke="#4d7a31" stroke-width="2"/><circle cx="46" cy="52" r="2.2" fill="#6b3a1a"/><circle cx="55" cy="60" r="2.2" fill="#6b3a1a"/><circle cx="52" cy="50" r="1.6" fill="#e8d8a8" stroke="#8a6a3a"/>`),
+bro:sv(`<rect width="100" height="100" fill="#e8dcc6"/><path d="M50 0V100" stroke="#b38b5d" stroke-width="18"/><path d="M50 40l-22 30M50 55l20 28" stroke="#b38b5d" stroke-width="6"/><path d="M45 20h10M44 30h12" stroke="#7a5a35" stroke-width="2"/>${legs(56,52,3,"#222")}<ellipse cx="58" cy="46" rx="13" ry="8" fill="#3a3129"/><circle cx="43" cy="44" r="5" fill="#2c251f"/><path d="M39 45l-7 4" stroke="#2c251f" stroke-width="3" stroke-linecap="round"/>`),
+pul:sv(leaf(G,GV,[[34,40],[50,30],[62,46],[44,56],[58,60]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i?0.8:1.3})"><ellipse rx="6" ry="8" fill="#9ccc4a" stroke="#5e8a22"/><path d="M-3 6l-3 5M3 6l3 5" stroke="#3b5c12" stroke-width="1.6"/><circle cy="-7" r="3" fill="#7fae33"/></g>`).join(""))),
+mb:sv(leaf(G,GV,[[36,40],[58,30],[60,54],[42,58]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i?0.9:1.4})"><path d="M0 -6L-8 6L0 4Z" fill="#fff" stroke="#bbb"/><path d="M0 -6L8 6L0 4Z" fill="#f7f7f7" stroke="#bbb"/><circle cy="-6" r="2.2" fill="#f2d54b"/></g>`).join("")+`<g fill="#fffbe0" stroke="#d6c97a">${dots(4,(x,y)=>`<ellipse cx="${x+8}" cy="${y+10}" rx="2.6" ry="1.8"/>`)}</g>`)),
+aca:sv(leaf("#b9c96a",GV,`<path d="M20 40Q50 20 80 44M24 60Q50 40 76 64M30 30L70 70" stroke="#fff" stroke-width=".7" opacity=".8"/>`+[[42,44,1.1],[62,34,.75],[58,60,.75],[32,60,.6]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${[-5,-2,2,5].map(d=>`<path d="M0 ${d}l-9 ${d}M0 ${d}l9 ${d}" stroke="#6b5a2a" stroke-width="1.2"/>`).join("")}<ellipse rx="6" ry="7.5" fill="#d9c25a"/><circle cx="-3" cy="0" r="2" fill="#3a3a1a"/><circle cx="3" cy="0" r="2" fill="#3a3a1a"/></g>`).join(""))),
+per:sv(leaf(G,GV,`<g transform="translate(50 44)">${[-6,0,6].map(d=>`<path d="M-10 ${d}l-10 ${d+4}M10 ${d}l10 ${d+4}" stroke="#3b4a22" stroke-width="2"/>`).join("")}<path d="M-6 -18l-8 -12M6 -18l8 -12" stroke="#3b4a22" stroke-width="1.6"/><path d="M0 -20C-14 -20 -18 -10 -18 -4L0 22L18 -4C18 -10 14 -20 0 -20Z" fill="#7c8f3a" stroke="#4a5a1f" stroke-width="1.5"/><path d="M-9 -6L0 12L9 -6Z" fill="#94a84a"/><circle cy="-21" r="4" fill="#5f7028"/></g>`)),
+perB:sv(`<rect width="100" height="100" fill="#e6efe2"/><path d="M50 8C80 8 92 38 88 60C84 84 64 94 50 94C36 94 16 84 12 60C8 38 20 8 50 8Z" fill="#7fb05a" stroke="#4d7a31" stroke-width="2"/><path d="M50 18C72 18 82 40 78 58C74 78 62 86 50 86C38 86 26 78 22 58C18 40 28 18 50 18Z" fill="#f6f2e4"/><path d="M50 18V86M24 52H76" stroke="#d8d0b5" stroke-width="1.5"/>`+[[36,40],[62,36],[40,66],[64,64],[56,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#8a6a3a"/><circle cx="${x}" cy="${y}" r="2" fill="#5a3a1a"/>`).join("")),
+tri:sv(leaf("#9cc07a",GV,`<path d="M30 40l8 6M58 34l6 8M40 58l8 4" stroke="#c9d7b5" stroke-width="3"/>`+[[46,40,1.5],[64,54,1]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) rotate(30) scale(${s})"><ellipse rx="2.6" ry="12" fill="#d8b44a" stroke="#8a6a1c"/><path d="M0 -4L-10 6M0 -4L10 6" stroke="#8a6a1c" stroke-width=".8"/></g>`).join(""))),
+elas:sv(soil+`<path d="M50 70V40" stroke="#6fa04a" stroke-width="4"/><path d="M50 42Q36 32 28 38Q40 46 50 42M50 42Q64 32 72 38Q60 46 50 42" fill="#c9c46a"/><path d="M48 66h4" stroke="#5a3a1a" stroke-width="3"/><path d="M52 70Q62 78 76 76" stroke="#d8cdb6" stroke-width="7" fill="none" stroke-linecap="round"/>`+[0,1,2,3,4].map(k=>`<circle cx="${50+k*6}" cy="${70+k*1.2}" r="4.4" fill="${k%2?"#7a5a3a":"#5f9a9a"}"/>`).join("")),
+rosca:sv(soil+`<path d="M30 70V58" stroke="#6fa04a" stroke-width="4"/><path d="M30 58l6 -4" stroke="#6fa04a" stroke-width="4"/><path d="M34 52Q24 42 14 48Q26 56 34 52" fill="#7cbf5a" transform="rotate(70 34 52) translate(8 20)"/><path d="M58 86a14 11 0 1 1 26 2" fill="none" stroke="#5f5f5a" stroke-width="10" stroke-linecap="round"/><path d="M58 86a14 11 0 1 1 26 2" fill="none" stroke="#8a8a84" stroke-width="2" stroke-dasharray="2 4"/><circle cx="58" cy="88" r="5" fill="#3a2a1a"/>`),
+spod:cat("#7a6a55","#d8c8a0","#3a2a1a",0,`<path d="M86 55l2 3l2 -3M88 58v3" stroke="#f2ead0" stroke-width="1.2" fill="none"/><circle cx="14" cy="57" r="1.2" fill="#111"/><circle cx="17" cy="55" r="1.2" fill="#111"/><circle cx="14" cy="61" r="1.2" fill="#111"/><circle cx="17" cy="63" r="1.2" fill="#111"/>`),
+chl:cat("#7fae5a","#eef3c8","#a56b3a",0,dots(0,()=>"")+Array.from({length:9},(_,k)=>`<circle cx="${16+k*8}" cy="${55-Math.sin(k*.9)*3}" r=".9" fill="#222"/><circle cx="${18+k*8}" cy="${62-Math.sin(k*.9)*3}" r=".9" fill="#222"/>`).join("")),
+rach:cat("#8cc46a","#ffffff","#7cb35a",22),
+spodM:moth("#8a7a66","#e6e0d2",`<path d="M26 52l8 -4M74 52l-8 -4" stroke="#efe6cf" stroke-width="3"/><circle cx="30" cy="50" r="2.4" fill="#efe6cf"/><circle cx="70" cy="50" r="2.4" fill="#efe6cf"/>`),
+chlM:moth("#c7cf8e","#f0eedf",`<path d="M20 58L34 40M28 60L40 44M36 60L46 46M80 58L66 40M72 60L60 44M64 60L54 46" stroke="#5f6f2a" stroke-width="2.4"/>`),
+elasM:moth("#8a8580","#d9d4c9",`<path d="M8 58Q24 68 48 52M92 58Q76 68 52 52" stroke="#4a4540" stroke-width="2" fill="none"/>`),
+roscaM:moth("#7a6450","#e2d9c6",`<path d="M24 50l12 -6l-3 7zM76 50l-12 -6l3 7z" fill="#1f1610"/><circle cx="34" cy="47" r="2.6" fill="none" stroke="#1f1610" stroke-width="1.4"/><circle cx="66" cy="47" r="2.6" fill="none" stroke="#1f1610" stroke-width="1.4"/>`),
+rachM:moth("#8a6a4a","#d9cdb8",`<path d="M28 52q4 -6 8 -2q-2 4 -6 4M72 52q-4 -6 -8 -2q2 4 6 4" fill="#eeeeea" stroke="#fff" stroke-width="1.6"/>`),
+tomb:sv(soil+`<path d="M50 70Q50 62 46 58Q36 50 22 52" stroke="#8fae6a" stroke-width="4" fill="none"/><path d="M50 70v-8" stroke="#4a2e1c" stroke-width="5"/><path d="M22 52Q12 44 8 52Q16 60 22 52M22 52Q22 40 14 38Q12 48 22 52" fill="#b6c27a"/><path d="M78 70V44" stroke="#6fa04a" stroke-width="4"/><path d="M78 46Q66 36 58 42Q70 50 78 46M78 46Q90 36 96 42Q86 50 78 46" fill="#7cbf5a"/>`),
+ramu:sv(leaf(G,GV,star(36,40,7)+star(60,30,6)+star(56,56,8)+star(40,60,5))),
+mang:sv(leaf(G,GV,dots(9,(x,y)=>`<polygon points="${x-4},${y-3} ${x+3},${y-5} ${x+5},${y+2} ${x-2},${y+5}" fill="#4a3a1e" stroke="#7aa05a" stroke-width="2.5" stroke-opacity=".6"/>`))),
+ralu:sv(leaf("#5ea66e",GV,dots(10,(x,y)=>`<rect x="${x-4}" y="${y-3.5}" width="8" height="7" rx="1" fill="#f4f4ee" stroke="#c9d1c0" transform="rotate(${x%20} ${x} ${y})"/>`)+dots(10,(x,y)=>`<circle cx="${x-1}" cy="${y}" r=".9" fill="#ccc"/><circle cx="${x+2}" cy="${y+1}" r=".9" fill="#ccc"/>`))),
+raluB:sv(`<rect width="100" height="100" fill="#d9ead9"/><path d="M50 100V0" stroke="#5b8a3c" stroke-width="4"/>`+mini(50,22,.3,"#4fa865")+mini(38,40,.36,"#4fa865")+mini(62,56,.42,"#6aa86a")+`<g>${mini(36,80,.5,"#c9c46a")}</g>`+[[30,66],[38,72],[26,74],[42,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="4" height="4" fill="#fff"/>`).join("")+`<text x="58" y="94" font-size="7" fill="#2d6b3c" font-family="Inter">início: baixeiro</text>`),
+malvo:sv(leaf(G,GV,[[36,46,9],[62,34,7],[58,58,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#9a6a3e" stroke="#e6d38a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.62}" fill="none" stroke="#5c3a1e" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="${r*.28}" fill="#5c3a1e"/>`).join(""))),
+malvoB:sv(leaf(G,GV,dots(8,(x,y)=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#7a3f7a"/>`))+`<text x="4" y="96" font-size="8" fill="#2d6b3c" font-family="Inter">início: pontos arroxeados</text>`),
+alt:sv(leaf("#78b06a",GV,dots(8,(x,y)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#7a4e2a" stroke="#8a4a8a" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="1.4" fill="none" stroke="#3a2412"/>`))),
+nema:sv(`<rect width="100" height="100" fill="#e8dcc6"/><path d="M0 46H100V100H0Z" fill="#a07b52"/><path d="M50 0V60" stroke="#7aa05a" stroke-width="4"/><path d="M50 14Q30 4 22 14Q36 24 50 14M50 24Q70 14 80 24Q64 34 50 24" fill="#c8cf6a"/><circle cx="34" cy="14" r="3" fill="#7cbf5a"/><circle cx="66" cy="22" r="3" fill="#7cbf5a"/><path d="M50 46V94M50 60L30 82M50 66L72 88M50 76L36 96" stroke="#e6d2a8" stroke-width="3" fill="none"/>`+[[50,56],[42,70],[60,76],[50,84],[36,88],[66,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.4" fill="#f0dfb8" stroke="#b89a6a"/>`).join("")),
+dazul:sv(leaf("#2f5f62","#1e4446",`<path d="M22 50Q30 44 36 52T50 50M54 30Q60 24 66 32M56 56Q64 50 72 58M30 62Q38 56 46 64" stroke="#4a8a8c" stroke-width="1.6" fill="none"/><path d="M12 46C10 56 14 64 22 70" stroke="#173638" stroke-width="4" fill="none"/><path d="M88 46C90 56 86 64 78 70" stroke="#173638" stroke-width="4" fill="none"/>`,"#173638")),
+podr:sv(`<rect width="100" height="100" fill="#e6efe2"/><path d="M50 0V20" stroke="#5b8a3c" stroke-width="3"/><path d="M50 16C80 16 90 44 86 64C82 86 62 94 50 94C38 94 18 86 14 64C10 44 20 16 50 16Z" fill="#7fb05a" stroke="#4d7a31" stroke-width="2"/><path d="M50 50C66 52 84 58 84 68C80 86 62 94 50 94C36 94 22 86 18 72C26 56 38 50 50 50Z" fill="#4a3220"/><path d="M30 76q6 -8 12 0q6 -8 12 0q6 -8 12 0" stroke="#c9c9bd" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+N:sv(`<g transform="translate(-2 6) scale(.6)">${leaf("#5ea66e",GV)}</g><g transform="translate(40 34) scale(.6)">${leaf("#e1d65c","#b8a83a","","#a89a2c")}</g><text x="18" y="96" font-size="9" fill="#2d6b3c" font-family="Inter">nova</text><text x="64" y="30" font-size="9" fill="#8a7a1a" font-family="Inter">velha</text>`),
+P:sv(leaf("#25563a","#163a26",`<path d="${LF}" fill="none" stroke="#7b3f7a" stroke-width="5" opacity=".75"/>`)),
+K:sv(leaf("#5ea66e",GV,`<path d="${LF}" fill="none" stroke="#c98a2b" stroke-width="8" opacity=".9"/>`+dots(7,(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#7a4a1a"/>`)+`<path d="${LF}" fill="none" stroke="#6b3a12" stroke-width="1.5"/>`)),
+Ca:sv(`<rect width="100" height="100" fill="#e6efe2"/><path d="M50 98V26" stroke="#5b8a3c" stroke-width="3"/>`+mini(36,70,.5,"#5ea66e")+mini(64,84,.5,"#5ea66e")+`<path d="M50 38Q36 28 32 36Q40 44 50 38M50 38Q64 28 68 36Q60 44 50 38" fill="#9cc77a" stroke="#7a4a1a" stroke-width="2"/><circle cx="50" cy="24" r="6" fill="#5a3a1e"/><text x="58" y="20" font-size="7" fill="#5a3a1e" font-family="Inter">gema morta</text>`),
+Mg:sv(leaf("#d8cf58",GV,`<path d="${VE}" stroke="#3d8b47" stroke-width="5" fill="none"/><path d="M20 54q6 -6 10 2M70 56q6 -6 10 2M58 22q4 -4 8 2" stroke="#b0483d" stroke-width="4" fill="none" stroke-linecap="round"/>`,"#a89a2c")),
+S:sv(`<path d="M50 98V20" stroke="#5b8a3c" stroke-width="3"/>`+mini(50,24,.36,"#e6dc6a")+mini(40,40,.42,"#d9d464")+mini(60,52,.48,"#7cbf5a")+mini(38,70,.55,"#5ea66e")+`<text x="60" y="20" font-size="8" fill="#8a7a1a" font-family="Inter">ponteiro</text>`),
+B:sv(`<rect width="100" height="100" fill="#e6efe2"/><path d="M30 100V0" stroke="#5b8a3c" stroke-width="5"/><path d="M30 40L66 22" stroke="#6b9a4a" stroke-width="5"/>`+[38,46,54].map(x=>`<path d="M${x} ${40-(x-30)/2-4}v8" stroke="#3a2a1a" stroke-width="2.4"/>`).join("")+`<path d="M66 22Q80 10 92 18Q86 30 66 22" fill="#7cbf5a"/><path d="M30 64Q44 60 50 68" stroke="#6b9a4a" stroke-width="4" fill="none"/><path d="M50 62C66 56 80 66 76 80C72 94 58 92 52 86C46 80 40 70 50 62Z" fill="#8fb85a" stroke="#4d7a31" stroke-width="2"/><path d="M56 70q8 2 12 10" stroke="#4d7a31" stroke-width="2" fill="none"/>`),
+Zn:sv(`<path d="M50 98V30" stroke="#5b8a3c" stroke-width="3"/>`+[[50,34],[38,44],[62,46],[44,56],[58,60]].map(([x,y])=>`<g transform="translate(${x-50*.26} ${y-74*.26}) scale(.26)"><path d="${LF}" fill="#ddd46a" stroke="#2d6b3c" stroke-width="3"/><path d="${VE}" stroke="#3d8b47" stroke-width="6" fill="none"/></g>`).join("")+mini(44,80,.42,"#5ea66e")+mini(60,88,.42,"#5ea66e")),
+Mn:sv(leaf("#c9cf6a","#3d8b47",`<path d="${VE}" stroke="#3d8b47" stroke-width="3" fill="none"/><path d="M30 48L40 40M28 58L40 54M70 48L60 40M72 58L60 54M42 22L48 28M58 22L52 28M36 64L44 60M64 64L56 60" stroke="#4f9a55" stroke-width="1.6"/>`,"#7a8a2c"))
+};
+
+/* MIP Algodão — conteúdo técnico: P pragas, D doenças, F deficiências, PH fases, W semanas */
+/* campos: n nome, s científico, q busca de fotos, im imagens [[chave,legenda]], rec reconhecer, ini onde começa/onde olhar, cli clima, cic ciclo, cur curiosidade, lv [abaixo, atenção, grave] */
+const P={
+bic:{n:"Bicudo",s:"Anthonomus grandis",q:"bicudo do algodoeiro Anthonomus grandis",im:[["bic","Adulto: 4–7 mm, cinza-pardo, bico longo"],["bicB","Botão atacado: brácteas abrindo, furos de alimentação e postura"]],rec:"Besouro de bico longo. Botões com furos, brácteas abertas e amarelando, queda de botões e maçãs novas.",ini:"Entra pelas bordaduras (mata, APP, área de algodão anterior) a partir do pré-B1. Olhar botões de 6–8 mm.",cli:"Calor e umidade aceleram o ciclo. Chuva mantém os botões caídos úmidos e a larva sobrevive; sol forte e solo quente e seco matam larvas nos botões no chão.",cic:"Ovo, larva e pupa dentro do botão. Ciclo de 15 a 21 dias nas condições do Brasil; 3 a 7 gerações por safra.",cur:"Cada fêmea põe 150 a 250 ovos, um por orifício, e fecha o furo com uma secreção. Sem pólen, a fêmea não desenvolve ovos: por isso a população explode a partir do botão floral.",lv:["Só captura em armadilha; nenhum botão atacado","Adultos na bordadura em B1 ou 1–3% de botões atacados","Acima de 3–5% de botões atacados ou botões caídos com orifício"]},
+pul:{n:"Pulgão",s:"Aphis gossypii",q:"pulgão do algodoeiro Aphis gossypii",im:[["pul","Colônias na face inferior das folhas do ponteiro"]],rec:"Pequenos, verde-claros a escuros, em colônias. Folhas encarquilhadas para baixo, melada brilhante e fumagina.",ini:"Face inferior das folhas do ponteiro.",cli:"Tempo seco e veranicos; chuva forte lava as colônias. Excesso de nitrogênio e inseticidas que matam inimigos naturais favorecem surtos.",cic:"Fêmeas se reproduzem sem macho e parem ninfas; uma geração leva cerca de uma semana no calor.",cur:"Transmite o vírus da doença-azul: em cultivar suscetível, poucas plantas com pulgão já são risco.",lv:["Colônias isoladas com inimigos naturais (joaninhas, crisopídeos)","5–10% de plantas com colônias; agir antes em cultivar suscetível à doença-azul","Acima de 10% em suscetível, ou melada sobre maçãs abertas"]},
+mb:{n:"Mosca-branca",s:"Bemisia tabaci",q:"mosca branca algodão Bemisia tabaci ninfas",im:[["mb","Adultos de asas brancas e ninfas achatadas na face inferior"]],rec:"Adulto de asas brancas que voa ao agitar a planta; ninfas achatadas e translúcidas. Melada, fumagina e fibra pegajosa.",ini:"5ª folha a partir do ponteiro, face inferior.",cli:"Calor e tempo seco, veranicos. Migra de soja e feijão em colheita.",cic:"Ovo a adulto em cerca de 3 a 4 semanas no calor; várias gerações sobrepostas.",cur:"Depois da abertura das maçãs, o problema deixa de ser produtividade e passa a ser qualidade: a melada deixa a fibra pegajosa.",lv:["Adultos esparsos, sem ninfas","Ninfas em 20–40% das folhas","Ninfas em mais de 40% das folhas, ou melada após a abertura"]},
+aca:{n:"Ácaro-rajado",s:"Tetranychus urticae",q:"ácaro rajado algodão Tetranychus urticae sintoma",im:[["aca","Colônias com teia fina na face inferior"]],rec:"Minúsculo, com duas manchas escuras, e teia fina. Pontos cloróticos que avermelham a folha, em reboleira.",ini:"Bordas de carreadores e estradas, em reboleira.",cli:"Quente e seco, veranico e poeira das estradas.",cic:"Ovo a adulto em cerca de 10 dias no calor.",cur:"Inseticidas de amplo espectro matam os ácaros predadores e costumam provocar explosão de ácaro logo depois.",lv:["Colônias isoladas","Reboleiras nas bordas, ~10% de plantas","Mais de 15% de plantas, avermelhamento e desfolha em veranico"]},
+tri:{n:"Tripes",s:"Frankliniella schultzei e outros",q:"tripes algodão plântula sintoma",im:[["tri","Folhas novas encarquilhadas e prateadas"]],rec:"Inseto alongado de 1 mm, amarelado. Folhas novas coriáceas, prateadas e encarquilhadas.",ini:"Cotilédones e folhas novas.",cli:"Tempo seco no início do ciclo.",cic:"Ciclo curto, de cerca de 2 semanas.",cur:"O dano aparece depois: a folha atacada no broto abre já deformada.",lv:["Lesões leves nos cotilédones","Folhas novas encarquilhadas em várias plantas","Ponteiro deformado e plantas paradas em veranico"]},
+per:{n:"Percevejos",s:"Euschistus heros, Nezara viridula, Horcias nobilellus",q:"percevejo algodão dano maçã verruga interna",im:[["per","Adulto"],["perB","Maçã aberta: verrugas e manchas na parede interna"]],rec:"Marrom, verde e rajado. Picadas deixam verrugas e manchas na parede interna da maçã e sementes escuras.",ini:"Maçãs de até 25 dias: abrir e olhar a parede interna.",cli:"Chegam em massa quando a soja vizinha é colhida.",cic:"Ovo a adulto em cerca de 1 mês.",cur:"A maçã picada por fora parece sadia; só abrindo se vê o dano.",lv:["Maçãs sem dano interno","5–10% de maçãs com dano interno","Mais de 10% de maçãs com verrugas internas"]},
+bro:{n:"Broca-da-raiz",s:"Eutinobothrus brasiliensis",q:"broca da raiz do algodoeiro Eutinobothrus",im:[["bro","Adulto e galerias no colo"]],rec:"Besourinho escuro de 4 mm. Galerias no colo e na raiz; plantas murcham e quebram.",ini:"Colo da planta, nas primeiras semanas.",cli:"Áreas com soqueira e tigueras mal destruídas.",cic:"Larva vive dentro do colo e da raiz.",cur:"O dano começa cedo e só aparece semanas depois, quando a planta tomba.",lv:["Sem galerias","Adultos ou galerias isoladas","Plantas murchas quebrando no colo em reboleira"]},
+elas:{n:"Lagarta-elasmo",s:"Elasmopalpus lignosellus",q:"lagarta elasmo Elasmopalpus lignosellus",im:[["elas","Lagarta no colo, com tubo de teia e terra"],["elasM","Mariposa: pequena, cinza a pardo-escura"]],rec:"Lagarta verde-azulada com anéis marrons, muito ágil. Faz galeria no colo e um tubo de teia com terra; plantas murcham e morrem.",ini:"Colo das plântulas, da emergência a ~20 DAE.",cli:"Veranico logo após a emergência, solo quente e seco, solos arenosos.",cic:"Postura no solo e nas plântulas; ciclo de cerca de 1 mês.",cur:"Chuva boa após o plantio costuma derrubar o ataque.",lv:["Até 1–2% de plantas atacadas","3–5% de plantas com galeria em veranico","Falhas em reboleira comprometendo o estande"]},
+rosca:{n:"Lagarta-rosca",s:"Agrotis ipsilon",q:"lagarta rosca Agrotis ipsilon",im:[["rosca","Lagarta enrolada em C e plântula cortada"],["roscaM","Mariposa: parda, mancha escura em forma de punhal"]],rec:"Lagarta cinza-escura e lisa que se enrola em C. Corta plântulas rente ao solo à noite.",ini:"Plântulas cortadas; cavar ao redor para achar a lagarta.",cli:"Solo úmido, muita palhada e plantas daninhas mal dessecadas antes do plantio.",cic:"Ciclo de cerca de 1 mês; ataca à noite e fica enterrada de dia.",cur:"Uma só lagarta corta várias plantas em sequência na linha.",lv:["Plantas cortadas isoladas","3–5% de plantas cortadas","Falhas em sequência na linha"]},
+spod:{n:"Spodoptera",s:"S. frugiperda, S. eridania, S. cosmioides",q:"Spodoptera frugiperda algodão lagarta",im:[["spod","Lagarta: Y invertido claro na cabeça, 4 pontos no fim do corpo"],["spodM","Mariposa: cinza-parda, mancha clara na asa"]],rec:"Lagartas pardas a esverdeadas. Raspagem de folhas no início, depois furos em botões, flores e maçãs.",ini:"Folhas do ponteiro, depois botões e maçãs (olhar dentro das brácteas).",cli:"Calor e tempo seco, veranicos.",cic:"Ovos em massa cobertos por escamas; ciclo de cerca de 1 mês.",cur:"A fêmea de S. frugiperda põe centenas de ovos por massa e mais de mil na vida. É a lagarta que mais escapa do algodão Bt.",lv:["Raspagem em folhas, sem lagartas grandes","5–10% de plantas com lagartas pequenas","Mais de 10% ou lagartas grandes em botões e maçãs"]},
+chl:{n:"Lagarta-das-maçãs",s:"Chloridea virescens (e Helicoverpa armigera)",q:"Chloridea virescens lagarta das maçãs algodão",im:[["chl","Lagarta: verde a rosada, listras claras e microespinhos"],["chlM","Mariposa: verde-palha com três faixas escuras oblíquas"]],rec:"Lagarta com listras longitudinais e microespinhos no corpo. Furos em botões e maçãs, com fezes.",ini:"Ovos isolados no ponteiro e brácteas; lagartas nos botões e maçãs.",cli:"Calor e tempo seco.",cic:"Ovos isolados; ciclo de cerca de 1 mês.",cur:"Helicoverpa armigera ataca igual; a mariposa é parda-alaranjada. Cada fêmea dessas espécies põe centenas a mais de mil ovos.",lv:["Ovos sem lagartas","5–10% de plantas com lagartas pequenas","Mais de 10% de plantas com lagartas nas estruturas"]},
+rach:{n:"Falsa-medideira",s:"Rachiplusia nu",q:"Rachiplusia nu lagarta falsa medideira",im:[["rach","Lagarta mede-palmo, verde"],["rachM","Mariposa: marrom com mancha prateada"]],rec:"Lagarta verde que anda arqueando o corpo. Desfolha.",ini:"Folhas do terço médio e superior.",cli:"Temperaturas amenas. Rara no algodão.",cic:"Ciclo de cerca de 1 mês.",cur:"Mais comum na soja; no algodão aparece pouco.",lv:["Desfolha leve","Desfolha visível no terço superior","Desfolha intensa do ponteiro"]}};
+const D={
+ralu:{n:"Ramulária",s:"Ramulariopsis spp. (antes Ramularia areola)",q:"mancha de ramulária algodão",im:[["ralu","Lesões angulares brancas, delimitadas pelas nervuras"],["raluB","Começa nas folhas velhas do baixeiro e sobe"]],rec:"Lesões angulares de 1 a 5 mm, delimitadas pelas nervuras. Na face inferior, um pó branco-azulado (o \"véu\"): são os esporos do fungo. Com muita umidade, esporula também na face de cima. Depois as folhas amarelam e caem.",ini:"Terço inferior, nas folhas velhas e sombreadas, depois que o dossel fecha. Sobe para o terço médio.",cli:"Umidade relativa acima de 80%, temperaturas de 20 a 30 °C, noites úmidas com orvalho e dias secos, chuvas frequentes e intermitentes. Dossel fechado, área com histórico de algodão e restos culturais.",cic:"O esporo é levado pelo vento e pela chuva; cada novo ciclo de lesões vem em poucas semanas se o clima ajuda.",cur:"Antigamente se esperava 25% de área foliar doente no baixeiro para aplicar; hoje o programa entra nos primeiros sintomas. Também piora a fibra (micronaire, comprimento e resistência).",lv:["Sem lesões, ou só em folhas velhas após o cut-out","Primeiras lesões no terço inferior: começar ou ajustar o programa","Esporulação chegando ao terço médio, desfolha do baixeiro antes do cut-out"]},
+malvo:{n:"Mancha-alvo",s:"Corynespora cassiicola",q:"mancha alvo algodão Corynespora cassiicola",im:[["malvo","Manchas com anéis concêntricos (alvo)"],["malvoB","Início: pontinhos arroxeados"]],rec:"Começa com pontinhos arroxeados que crescem em manchas marrons com anéis concêntricos e halo amarelo. Pode atacar brácteas e maçãs novas.",ini:"Terço inferior, onde há menos luz, e sobe pelo terço médio após o fechamento do dossel.",cli:"Temperaturas abaixo de 30 °C (25 a 30 °C), dias nublados, chuva contínua e molhamento foliar prolongado. Piora com cultivar vigorosa, população alta e falha no regulador.",cic:"Sobrevive em restos culturais; a soja também é hospedeira.",cur:"A sucessão soja–algodão aumenta o inóculo: é o mesmo fungo da mancha-alvo da soja.",lv:["Lesões isoladas no baixeiro","Lesões subindo com dossel fechado e chuva contínua","Desfolha do baixeiro, lesões em brácteas e maçãs"]},
+ramu:{n:"Ramulose",s:"Colletotrichum gossypii var. cephalosporioides",q:"ramulose algodão sintoma superbrotamento",im:[["ramu","Lesões necróticas em forma de estrela"]],rec:"Manchas necróticas em forma de estrela nas folhas novas, que rasgam. Depois o ponteiro superbrota (envassouramento) e a planta fica baixa e copada.",ini:"Folhas novas do ponteiro, em reboleiras.",cli:"Chuvas frequentes e alta umidade, com temperaturas quentes.",cic:"Vem pela semente e por restos culturais; espalha com respingos de chuva.",cur:"Semente sadia e tratada é a primeira barreira.",lv:["Estrelas em plantas isoladas","Reboleiras com lesão no ponteiro após chuva","Superbrotamento em reboleiras"]},
+mang:{n:"Mancha-angular",s:"Xanthomonas citri pv. malvacearum",q:"mancha angular algodão bacteriose",im:[["mang","Manchas angulares encharcadas"]],rec:"Manchas angulares encharcadas, delimitadas pelas nervuras, que ficam marrons. Pode atingir caule e maçãs.",ini:"Folhas do baixeiro e médio após chuva com vento.",cli:"Chuva com vento, calor e alta umidade; ferimentos nas folhas.",cic:"Bactéria vem pela semente e restos culturais.",cur:"Fungicida não controla: o manejo é cultivar resistente e semente sadia.",lv:["Lesões isoladas","Lesões em várias plantas após chuva com vento","Lesões em maçãs e caule"]},
+alt:{n:"Alternária",s:"Alternaria macrospora",q:"mancha de alternaria algodão",im:[["alt","Manchas pequenas com anéis e borda arroxeada"]],rec:"Manchas pequenas marrons com anéis e borda arroxeada, em folhas velhas.",ini:"Folhas velhas de plantas estressadas.",cli:"Umidade acima de 80%, chuva frequente e 25 a 30 °C. Piora com falta de potássio.",cic:"Vem pela semente e restos culturais.",cur:"Muitas vezes é sinal de planta com fome de potássio.",lv:["Lesões isoladas","Lesões em folhas velhas de várias plantas","Desfolha"]},
+tomb:{n:"Tombamento",s:"Rhizoctonia solani, Pythium spp.",q:"tombamento plântula algodão Rhizoctonia",im:[["tomb","Lesão escura no colo; a plântula tomba"]],rec:"Lesão escura e estrangulada no colo; a plântula murcha e tomba.",ini:"Plântulas, da emergência a ~15 DAE, em reboleiras.",cli:"Solo frio e encharcado, plantio profundo, compactação.",cic:"Fungos de solo.",cur:"Tratamento de sementes protege só as primeiras semanas.",lv:["Falhas pontuais","Reboleiras com perda","Perda de estande que pede avaliar replantio"]},
+nema:{n:"Nematoides",s:"Meloidogyne incognita, Rotylenchulus reniformis",q:"nematoide algodão reboleira carijó galhas",im:[["nema","Raízes com galhas e folha com carijó"]],rec:"Reboleiras de plantas baixas. Meloidogyne: galhas nas raízes e folhas com clorose malhada (carijó). Reniforme: plantas baixas, sem galhas.",ini:"Reboleiras que se repetem nos mesmos pontos.",cli:"Solos arenosos e sucessão com hospedeiros; veranico deixa o sintoma mais visível.",cic:"Vivem no solo e se multiplicam nas raízes.",cur:"O momento é de mapear as reboleiras para amostrar solo e planejar a próxima safra.",lv:["Sem reboleiras","Reboleiras novas de plantas baixas ou carijó","Reboleiras grandes e crescendo"]},
+dazul:{n:"Doença-azul",s:"Vírus (CLRDV), transmitido pelo pulgão",q:"doença azul algodão sintoma",im:[["dazul","Folha verde-azulada, enrugada, bordas para baixo"]],rec:"Folhas verde-azuladas escuras, enrugadas, com bordas enroladas para baixo; entrenós curtos e nanismo.",ini:"Plantas isoladas onde o pulgão escapou, no início do ciclo.",cli:"Tempo seco que favorece o pulgão, tigueras e cultivar suscetível.",cic:"Transmitida pelo pulgão de planta para planta.",cur:"Cultivar resistente resolve; em suscetível o controle é do pulgão.",lv:["Nenhuma planta","Plantas isoladas: reforçar controle do pulgão","Reboleiras de plantas anãs"]},
+podr:{n:"Podridão de maçãs",s:"Fusarium, Colletotrichum, Lasiodiplodia e bactérias",q:"podridão de maçãs algodão",im:[["podr","Maçã do baixeiro escura e com mofo"]],rec:"Maçãs do baixeiro escuras e apodrecidas, com mofo.",ini:"Terço inferior, em lavoura fechada.",cli:"Chuva contínua, dossel fechado e danos de insetos nas maçãs.",cic:"Vários fungos e bactérias que entram por ferimentos.",cur:"Regulador bem feito e controle de percevejo reduzem a podridão.",lv:["Maçãs isoladas","Maçãs do baixeiro escurecendo após chuva contínua","Perda de várias maçãs por planta"]}};
+/* nutrientes: pl planta, so solo (m móvel / p pouco) */
+const F={
+N:{n:"Nitrogênio (N)",pl:"m",so:"m",soT:"móvel (nitrato lixivia)",q:"deficiência de nitrogênio algodão",im:[["N","Folha velha amarela, nova ainda verde"]],rec:"Amarelecimento uniforme das folhas velhas; planta pequena e pálida; avermelhamento tardio.",ini:"Terço inferior (móvel na planta).",ep:"Do B1 ao pico de florescimento.",cur:"Excesso de N também é problema: vigor demais, mais pulgão e mais ramulária.",lv:["Folhas verde-escuras uniformes","Baixeiro amarelando no B1","Planta toda pálida no florescimento"]},
+P:{n:"Fósforo (P)",pl:"m",so:"p",soT:"pouco móvel (fixa no solo)",q:"deficiência de fósforo algodão",im:[["P","Folha velha verde-escura a arroxeada"]],rec:"Folhas velhas verde-escuras a arroxeadas; crescimento lento e atraso na floração.",ini:"Terço inferior (móvel na planta).",ep:"Arranque inicial (raízes) e formação das maçãs.",cur:"Como não anda no solo, precisa estar perto da raiz: adubação de base bem posicionada.",lv:["Crescimento normal","Plantas novas lentas e escuras","Atraso claro da floração"]},
+K:{n:"Potássio (K)",pl:"m",so:"m",soT:"móvel (lixivia em solo arenoso)",q:"deficiência de potássio algodão",im:[["K","Bordas amarelo-bronzeadas e pontos necróticos"]],rec:"Amarelo-bronzeado nas bordas e entre nervuras, com pontos necróticos; folhas caem cedo; maçãs pequenas e fibra fraca.",ini:"Terço inferior e médio; com muita carga de maçãs, aparece no terço superior no fim do ciclo, porque as maçãs puxam o K.",ep:"Florescimento e enchimento de maçãs.",cur:"Falta de K deixa a planta mais sensível a alternária e outras manchas.",lv:["Folhas sem bronzeado","Bronzeado nas bordas do terço médio","Desfolha e bronzeado subindo ao ponteiro no enchimento"]},
+Ca:{n:"Cálcio (Ca)",pl:"p",so:"p",soT:"pouco móvel (gesso leva em profundidade)",q:"deficiência de cálcio algodão",im:[["Ca","Gema apical morta e folhas novas deformadas"]],rec:"Morte da gema apical, folhas novas deformadas e pecíolos fracos; raízes curtas.",ini:"Ponteiro e folhas novas (pouco móvel na planta).",ep:"Todo o crescimento; sem reservas para remobilizar.",cur:"Raro com calagem bem feita; aparece em solos ácidos e sem gesso no subsolo.",lv:["Ponteiro sadio","Folhas novas deformadas em reboleira","Gemas mortas e plantas paradas"]},
+Mg:{n:"Magnésio (Mg)",pl:"m",so:"m",soT:"móvel (lixivia em solo arenoso)",q:"deficiência de magnésio algodão folha vermelha",im:[["Mg","Clorose entre nervuras que avermelha"]],rec:"Clorose entre as nervuras das folhas velhas, nervuras verdes; evolui para vermelho-arroxeado.",ini:"Terço inferior (móvel na planta).",ep:"Florescimento e enchimento de maçãs.",cur:"Excesso de K na adubação pode induzir falta de Mg.",lv:["Folhas sem clorose","Clorose entre nervuras no baixeiro","Folhas vermelhas caindo no enchimento"]},
+S:{n:"Enxofre (S)",pl:"p",so:"m",soT:"móvel (sulfato lixivia)",q:"deficiência de enxofre algodão",im:[["S","Folhas novas amarelas, velhas verdes"]],rec:"Amarelecimento das folhas novas do ponteiro, parecido com N, mas de cima para baixo.",ini:"Ponteiro e folhas novas (pouco móvel na planta).",ep:"Vegetativo ao florescimento.",cur:"Diferencial com N: N amarela o baixeiro; S amarela o ponteiro.",lv:["Ponteiro verde","Ponteiro amarelado em reboleira","Ponteiro amarelo em grande área"]},
+B:{n:"Boro (B)",pl:"p",so:"m",soT:"móvel (lixivia)",q:"deficiência de boro algodão anéis pecíolo",im:[["B","Anéis escuros no pecíolo e maçã deformada"]],rec:"Anéis escuros no pecíolo, queda de botões e flores, maçãs deformadas e superbrotamento do ponteiro.",ini:"Ponteiro, botões e pecíolos (pouco móvel na planta).",ep:"Botão floral e florescimento (formação de estruturas e do tubo polínico).",cur:"Os anéis escuros no pecíolo são o sinal mais fácil de ver no campo.",lv:["Pecíolos lisos, boa retenção","Anéis no pecíolo e queda de botões acima do normal","Maçãs deformadas e ponteiro superbrotado"]},
+Zn:{n:"Zinco (Zn)",pl:"p",so:"p",soT:"pouco móvel",q:"deficiência de zinco algodão",im:[["Zn","Folhas novas pequenas, entrenós curtos"]],rec:"Folhas novas pequenas com clorose entre nervuras; entrenós curtos (planta em roseta).",ini:"Folhas novas (pouco móvel na planta).",ep:"Início do ciclo.",cur:"Pior em solos com calagem alta e muito P.",lv:["Folhas novas normais","Folhas novas pequenas e cloróticas","Plantas em roseta"]},
+Mn:{n:"Manganês (Mn)",pl:"p",so:"p",soT:"depende do pH (calagem alta reduz)",q:"deficiência de manganês algodão",im:[["Mn","Clorose fina em rede nas folhas novas"]],rec:"Clorose fina entre as nervuras, em rede, nas folhas novas e médias.",ini:"Folhas novas e médias (pouco móvel na planta).",ep:"Vegetativo.",cur:"Aparece mais em solos com pH alto ou após calagem pesada.",lv:["Folhas uniformes","Clorose em rede nas folhas novas","Clorose generalizada"]}};
+const PH=[["VE–V2",2],["V3–V6",3],["B1",3],["F1–flor",5],["Pré cut-out",4],["Capação–abertura",4]];
+const R="r:";
+const W=[
+["VE–cotilédone",[["elas","Elasmo"],["rosca","Lagarta-rosca"],["tri","Tripes"]],["tomb"],[],["Estande e falhas","Mato inicial"],"Contar estande e falhas por metro; cavar ao redor das plantas cortadas."],
+["V1–V2",[["tri","Tripes"],["elas","Elasmo"],["pul","Pulgão"],["mb","Mosca-branca"],["spod","Spodoptera"]],["tomb"],[],["Estande final","Escapes da pré"],"Efeito do tratamento de sementes começa a cair."],
+["V3–V4",[["pul","Pulgão",1],["tri","Tripes"],["bro","Broca-da-raiz"],["spod","Spodoptera"]],["ramu","nema","dazul"],["N","P","Zn"],[],"Pulgão no ponteiro é o ponto da semana."],
+["V4–V5",[["pul","Pulgão"],["mb","Mosca-branca"],["aca","Ácaro-rajado"],["spod","Spodoptera"]],["ramu","mang","dazul"],["N","P","Zn","Mn"],[R+"Início da medição de altura (a partir de V4): medir a cada visita"],"Instalar armadilhas de bicudo nas bordaduras."],
+["V6–pré-B1",[["bic","Bicudo nas bordas",1],["pul","Pulgão"],["aca","Ácaros"],["spod","Spodoptera"],["rach","Falsa-medideira (rara)"]],["ramu","mang","ralu"],["N","Zn","S"],[R+"Regulador: entrenó alvo ~5 cm"],"Bicudo entra pelas bordas: armadilhas + primeiras linhas."],
+["B1 – 1º botão",[["bic","Bicudo em botões",1],["chl","Lagarta-das-maçãs"],["pul","Pulgão"],["mb","Mosca-branca"]],["ralu","ramu"],["B","N","S","Ca"],[R+"Regulador: crescimento 0,8–1,2 cm/dia"],"Bicudo vira o foco nº 1 até o fim do ciclo."],
+["B1–B3",[["bic","Bicudo",1],["chl","Lagarta-das-maçãs"],["spod","Spodoptera"],["per","Percevejo-rajado"],["aca","Ácaros"]],["ralu","malvo"],["B","N","S"],[R+"Regulador: entrenó ~5 cm"],"Olhar borda e interior do talhão."],
+["Botões / pré-flor",[["bic","Bicudo",1],["chl","Lagarta-das-maçãs"],["spod","Spodoptera"],["mb","Mosca-branca"],["pul","Pulgão"],["aca","Ácaros"]],["ralu","malvo"],["B","S","Ca"],[R+"Regulador: altura × nós"],"Contar botões caídos e com brácteas abertas."],
+["F1 – 1ª flor",[["bic","Bicudo",1],["chl","Lagarta-das-maçãs",1],["spod","Spodoptera"],["per","Percevejos"]],["ralu","malvo","alt"],["B","K"],[R+"Começar a contar nós acima da flor branca"],"Ramulária: fase crítica para proteger o baixeiro."],
+["Florescimento",[["bic","Bicudo",1],["chl","Lagarta-das-maçãs"],["per","Percevejos",1],["mb","Mosca-branca"]],["ralu","malvo","mang"],["B","K","Mg"],[R+"Alvo: 6 nós acima da flor branca"],"Abrir brácteas de flores e maçãs pequenas."],
+["Florescimento pleno",[["bic","Bicudo",1],["chl","Lagarta-das-maçãs"],["per","Percevejos"],["mb","Mosca-branca"],["aca","Ácaros"]],["ralu","malvo"],["K","Mg"],[R+"NAWF 7: reforçar regulador · 5: reduzir"],"Separar queda por bicudo da queda fisiológica."],
+["Florescimento pleno",[["bic","Bicudo",1],["per","Percevejos",1],["chl","Lagarta-das-maçãs"],["mb","Mosca-branca"],["pul","Pulgão"]],["ralu","malvo","podr"],["K","Mg"],[R+"Alvo: 6 nós acima da flor branca"],"Abrir maçãs para ver dano interno de percevejo."],
+["Pico de flor",[["bic","Bicudo",1],["per","Percevejos"],["chl","Lagarta-das-maçãs"],["mb","Mosca-branca"]],["ralu","malvo"],["K","Mg"],[R+"NAWF ≤ 4: planta entrando em cut-out"],"Mancha-alvo e ramulária sobem para o terço médio."],
+["Pré cut-out",[["bic","Bicudo",1],["per","Percevejos"],["mb","Mosca-branca",1],["pul","Pulgão"]],["ralu","podr"],["K","Mg"],[R+"NAWF ≤ 4 cedo: tirar regulador e foliar"],"Mosca-branca e pulgão passam a pesar pela fibra."],
+["Enchimento de maçãs",[["per","Percevejos",1],["bic","Bicudo"],["mb","Mosca-branca"],["pul","Pulgão"]],["ralu","podr"],["K"],[R+"Manter 6 nós até a janela de capação"],"Fim da florada útil se aproxima."],
+["Enchimento",[["mb","Mosca-branca",1],["pul","Pulgão",1],["per","Percevejos (maçãs < 25 d)"],["bic","Bicudo"]],["ralu","podr"],["K"],[R+"Preparar capação: carga, umidade, chuva prevista"],"Prioridade é a qualidade da fibra."],
+["Capação",[["mb","Mosca-branca",1],["pul","Pulgão"],["bic","Bicudo"]],["ralu"],[],[R+"Janela de capação 115–130 DAE"],"Últimas aplicações de fungicida."],
+["Capação / maturação",[["mb","Mosca-branca",1],["pul","Pulgão",1],["bic","Bicudo"]],[],[],[R+"Capação: subir a flor branca até o ponteiro"],"Planejar maturador e desfolhante."],
+["C1 – 1ª maçã aberta",[["mb","Mosca-branca",1],["pul","Pulgão",1],["bic","Bicudo"]],["podr"],[],["% de maçãs abertas"],"Pluma exposta: melada mancha a fibra."],
+["Abertura",[["mb","Mosca-branca"],["pul","Pulgão"],["bic","Bicudo pré-colheita",1]],[],[],["Desfolha com ~60% das maçãs abertas"],"Acompanhar % de abertura para a desfolha."],
+["Abertura até colheita",[["bic","Bicudo: soqueira",1]],[],[],["Desfolha e colheita"],"Destruir soqueira no prazo do vazio sanitário."]];
+
+/* MIP Algodão — fotos reais por item (chave igual à de dados.js) */
+/* Exemplo:
+const FOTOS={
+  bic:[{arquivo:"fotos/bic-1.jpg",legenda:"Adulto em botão floral",credito:"Equipe Fazenda X"}],
+  ralu:[{arquivo:"fotos/ralu-1.jpg",legenda:"Esporulação na face inferior",credito:"Fulano, CC BY 4.0, Wikimedia Commons"}]
+};
+*/
+const FOTOS={};
+
+/* MIP Algodão — lógica da interface */
+const $=s=>document.querySelector(s),em=$("#em");
+try{const v=localStorage.getItem("mipEm");if(v)em.value=v}catch(e){}
+let sel=0,gt="p",nawf=6;
+const SRC={p:P,d:D,f:F};
+const bicKey=i=>W[i][1].some(p=>p[0]==="bic"&&p[2]);
+const fmt=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+const emD=()=>{const[y,m,d]=em.value.split("-").map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const daeHoje=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((t-emD())/864e5)};
+function curWeek(){const dae=daeHoje();return{dae,w:dae<0?-1:Math.min(20,dae<=7?0:Math.floor((dae-1)/7))}}
+const range=i=>i===20?[141,null]:[i===0?0:i*7+1,i*7+7];
+/* ficha */
+function ficha(t,k){
+ const x=SRC[t][k];
+ const fotos=(typeof FOTOS!=="undefined"&&FOTOS[k])||[];
+ const pics=fotos.map((f,i)=>`<figure><div data-f="${k}:${i}"><img src="${f.arquivo}" alt="${f.legenda}" loading="lazy"></div><figcaption>${f.legenda}${f.credito?` · Foto: ${f.credito}`:""}</figcaption></figure>`).join("")+x.im.map(([a,c])=>`<figure><div class="ilu">${A[a]}</div><figcaption>${c} (ilustração)</figcaption></figure>`).join("");
+ const url="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(x.q);
+ const rows=t==="f"?[["Como reconhecer",x.rec],["Por onde começa",x.ini],["Mobilidade",`Na planta: <span class="mob ${x.pl}">${x.pl==="m"?"móvel":"pouco móvel"}</span> · No solo: <span class="mob ${x.so}">${x.soT}</span>`],["Fase mais exigente",x.ep],["Para lembrar",x.cur]]
+ :[["Como reconhecer",x.rec],[t==="p"?"Onde olhar":"Por onde começa",x.ini],["Clima que favorece",x.cli],[t==="p"?"Ciclo":"Como se espalha",x.cic],["Curiosidade",x.cur]];
+ $("#sheet").innerHTML=`<div class="fi"><div class="top"><div><b>${t==="f"?"Deficiência de "+x.n:x.n}</b>${x.s?`<i>${x.s}</i>`:""}</div><button class="x" data-close aria-label="Fechar">×</button></div>
+ <div class="pics">${pics}</div>
+ <a class="photo" href="${url}" target="_blank" rel="noopener">Ver fotos reais <span>abre busca de imagens fora do cartão</span></a>
+ <div class="lv"><div class="a"><strong>Abaixo do dano</strong>${x.lv[0]}</div><div class="b"><strong>Atenção</strong>${x.lv[1]}</div><div class="c"><strong>Grave</strong>${x.lv[2]}</div></div>
+ <div class="rows">${rows.map(r=>`<div><strong>${r[0]}</strong>${r[1]}</div>`).join("")}</div></div>`;
+ $("#sheet").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";$("#sheet .x").focus()}
+function closeSheet(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
+function zoom(a){$("#zimg").innerHTML=A[a];$("#zoom").classList.add("on")}
+function zoomFoto(id){const[k,i]=id.split(":");const f=FOTOS[k][+i];$("#zimg").innerHTML=`<img src="${f.arquivo}" alt="${f.legenda}">`;$("#zoom").classList.add("on")}
+$("#sheet").addEventListener("click",e=>{const z=e.target.closest("[data-z]");if(z)return zoom(z.dataset.z);const ph=e.target.closest("[data-f]");if(ph)return zoomFoto(ph.dataset.f);if(e.target.closest("[data-close]")||e.target.id==="sheet")closeSheet()});
+$("#zoom").addEventListener("click",()=>$("#zoom").classList.remove("on"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#zoom").classList.contains("on"))$("#zoom").classList.remove("on");else closeSheet();return}if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||$("#sheet").classList.contains("on"))return;if(e.key==="ArrowRight")go(sel+1);if(e.key==="ArrowLeft")go(sel-1)});
+/* semanas */
+function rulers(){
+ $("#phases").innerHTML=PH.map(p=>`<div style="--w:${p[1]}">${p[0]}</div>`).join("");
+ const cw=curWeek();
+ $("#weeks").innerHTML=W.map((w,i)=>`<button class="${bicKey(i)?"b ":""}${i===cw.w?"now ":""}${i===sel?"sel":""}" data-i="${i}" aria-pressed="${i===sel}" aria-label="Semana ${i+1}">${i===20?"21+":i+1}</button>`).join("");
+ $("#hoje").textContent=cw.dae<0?`Emergência em ${-cw.dae} dia(s)`:`Hoje: ${cw.dae} DAE · semana ${cw.w+1}`}
+const chip=(t,k,label,prio)=>`<button class="chip${prio?" k":""}" data-t="${t}" data-k="${k}">${A[SRC[t][k].im[0][0]]}<span>${label}</span></button>`;
+const block=(title,items)=>items.length?`<div class="sec"><h3>${title}</h3><div class="chips">${items.join("")}</div></div>`:"";
+function card(){
+ const w=W[sel],[a,b]=range(sel),d0=add(emD(),a),per=b?`${fmt(d0)} a ${fmt(add(emD(),b))}`:`a partir de ${fmt(d0)}`;
+ $("#card").innerHTML=`<div class="head"><div class="wk"><small>Semana</small>${sel===20?"21+":sel+1}</div><div><div class="ph">${w[0]}</div><div class="meta">${b?a+"–"+b:a+"+"} DAE · ${per}</div></div><div class="nav"><button id="pv" aria-label="Semana anterior" ${sel===0?"disabled":""}>‹</button><button id="nx" aria-label="Próxima semana" ${sel===20?"disabled":""}>›</button></div></div>`+
+ block("Pragas em foco (amarelo = prioridade)",w[1].map(p=>chip("p",p[0],p[1],p[2])))+
+ block("Doenças",w[2].map(k=>chip("d",k,D[k].n)))+
+ block("Deficiências mais comuns nesta fase",w[3].map(k=>chip("f",k,F[k].n)))+
+ (w[4].length?`<div class="sec"><h3>Crescimento e outros pontos</h3><div class="chips">${w[4].map(x=>x.startsWith(R)?`<a class="tag r" href="#regulador">${x.slice(2)}</a>`:`<span class="tag">${x}</span>`).join("")}</div></div>`:"")+
+ `<div class="tip">${w[5]}</div>`}
+function go(i){sel=Math.max(0,Math.min(20,i));rulers();card()}
+$("#weeks").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
+$("#card").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="pv")go(sel-1);else if(b.id==="nx")go(sel+1);else if(b.dataset.k)ficha(b.dataset.t,b.dataset.k)});
+/* guia */
+function gal(){
+ const S=SRC[gt];
+ $("#grid").innerHTML=Object.keys(S).map(k=>`<button class="tile" data-k="${k}">${A[S[k].im[0][0]]}${S[k].n}</button>`).join("");
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("sel",b.dataset.t===gt))}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){gt=b.dataset.t;gal()}});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ficha(gt,b.dataset.k)});
+$("#mtab").innerHTML=Object.keys(F).map(k=>{const x=F[k];return`<tr><td data-l="Nutriente"><b>${x.n}</b></td><td data-l="Na planta"><span class="mob ${x.pl}">${x.pl==="m"?"móvel":"pouco móvel"}</span></td><td data-l="No solo">${x.soT}</td><td data-l="Começa">${x.ini}</td><td data-l="Mais exigente">${x.ep}</td></tr>`}).join("");
+/* crescimento */
+const num=id=>parseFloat(($(id).value||"").replace(",","."));
+const f1=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:1});
+const f2=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function growth(){
+ const h1=num("#h1"),h0=num("#h0"),d=num("#dd"),n1=num("#n1"),n0=num("#n0");
+ if(!(h1>0)||!(h0>=0)||!(d>0)){$("#gro").innerHTML=`<div class="out">Preencha altura de hoje, altura anterior e dias entre medições.</div>`;return}
+ const r=(h1-h0)/d;let c,t,m;
+ if(r<0.8){c="bad";t="Travado";m="Crescimento abaixo de 0,8 cm/dia. Verificar umidade do solo, nutrição, pragas e se o regulador está pesado; reduzir ou suspender o regulador até a planta voltar a crescer."}
+ else if(r<=1.2){c="ok";t="Faixa ideal";m="Crescimento entre 0,8 e 1,2 cm/dia. Manter o manejo de regulador, buscando entrenós de ~5 cm."}
+ else{c="warn";t="Vigor alto";m="Acima de 1,2 cm/dia: planta com vigor, o que é bom. Ajustar o regulador para segurar entrenós em ~5 cm e evitar dossel fechado demais (mais ramulária, mancha-alvo e podridão)."}
+ let en="";
+ if(n1>n0&&n0>0){const e=(h1-h0)/(n1-n0);en=entr(e,"Entrenó dos nós novos")}
+ else if(n1>0){en=entr(h1/n1,"Entrenó médio da planta")}
+ $("#gro").innerHTML=`<div class="out ${c}"><span class="big">${f2(r)}</span> cm/dia<b>${t}</b><p>${m}</p></div>${en}`}
+function entr(e,lab){let c,m;
+ if(e>5.5){c="warn";m="Entrenós mais longos que 5 cm: reforçar o regulador."}
+ else if(e>=4.5){c="ok";m="Entrenós perto de 5 cm: no alvo."}
+ else{c="bad";m="Entrenós curtos: cuidado com excesso de regulador ou planta travada."}
+ return`<div class="out ${c}"><span class="big">${f1(e)}</span> cm<b>${lab}</b><p>${m}</p></div>`}
+["#h1","#h0","#dd","#n1","#n0"].forEach(id=>$(id).addEventListener("input",growth));
+/* NAWF */
+const NW={3:["bad","Planta em cut-out","4 nós ou menos: a planta está entrando em cut-out. Se ainda quiser nós novos, tirar o regulador imediatamente e entrar com adubação foliar para recuperar a planta, voltar a crescer e afastar a flor branca do ponteiro até 6 nós."],
+4:["bad","Entrando em cut-out","4 nós ou menos: a planta está entrando em cut-out. Se ainda quiser nós novos, tirar o regulador imediatamente e entrar com adubação foliar para recuperar a planta, voltar a crescer e afastar a flor branca do ponteiro até 6 nós."],
+5:["warn","Atenção","5 nós: reduzir ou tirar o regulador temporariamente para a planta recuperar a distância entre a flor branca e o ponteiro."],
+6:["ok","Crescimento saudável","6 nós acima da flor branca: equilíbrio entre crescimento e carga. Manter o manejo."],
+7:["warn","Atenção: vigor","7 nós: atenção para necessidade de regulador; a planta está crescendo mais rápido do que a flor sobe."],
+8:["warn","Vigor alto","8 ou mais nós: vigor alto; reforçar o regulador para segurar o crescimento."]};
+function nseg(){$("#nseg").innerHTML=[3,4,5,6,7,8].map(n=>`<button class="${n===nawf?"sel":""}" data-n="${n}">${n===3?"≤3":n===8?"8+":n}</button>`).join("");
+ const[c,t,m]=NW[nawf];const dae=num("#cdae");
+ const late=dae>=115?`<p><strong>Já estamos com ${dae} DAE:</strong> na janela de capação, o objetivo muda: carregar regulador e subir a flor branca até o ponteiro (veja o item 3).</p>`:"";
+ $("#nout").innerHTML=`<div class="out ${c}"><b>${t}</b><p>${m}</p>${late}</div>`}
+$("#nseg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){nawf=+b.dataset.n;nseg()}});
+$("#nawfsvg").innerHTML=(()=>{let s=`<path d="M100 290V22" stroke="#5b8a3c" stroke-width="5"/>`;
+ for(let i=0;i<8;i++){const y=40+i*32,side=i%2?1:-1,x2=100+side*44;
+  s+=`<circle cx="100" cy="${y}" r="5" fill="#2f7a44"/><path d="M100 ${y}L${x2} ${y-10}" stroke="#5b8a3c" stroke-width="3"/>`+
+  (i<6?`<g transform="translate(${x2-50*.3} ${y-10-74*.3}) scale(.3)"><path d="${LF}" fill="#5ea66e" stroke="#2d6b3c" stroke-width="3"/></g>`:"")+
+  (i<6?`<circle cx="${100-side*20}" cy="${y}" r="11" fill="#2f8f5b"/><text x="${100-side*20}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter">${i+1}</text>`:"")}
+ const y7=40+6*32;
+ s+=`<g transform="translate(56 ${y7-10})">${[0,72,144,216,288].map(a=>`<ellipse rx="7" ry="12" fill="#fffdf2" stroke="#c9c19a" transform="rotate(${a}) translate(0 -9)"/>`).join("")}<circle r="4" fill="#f3d36a"/></g>`;
+ s+=`<text x="112" y="${y7+4}" font-size="11" font-weight="700" fill="#13231d" font-family="Inter">7º nó:</text><text x="112" y="${y7+18}" font-size="11" font-weight="700" fill="#13231d" font-family="Inter">flor branca</text>`;
+ s+=`<circle cx="100" cy="24" r="7" fill="#7cbf5a"/><text x="134" y="14" font-size="9" fill="#2d6b3c" font-family="Inter">folha ≥ moeda</text><text x="134" y="25" font-size="9" fill="#2d6b3c" font-family="Inter">= nó 1</text>`;
+ return s})();
+/* capação */
+function cap(){
+ const dae=num("#cdae"),sis=$("#csis").value,car=$("#ccar").value,chu=$("#cchu").value,umi=$("#cumi").value;let c,t,m;
+ if(!(dae>=0)){$("#cout").innerHTML="";return}
+ if(dae<115){c="";t="Fora da janela";m=`Com ${dae} DAE ainda é cedo para capar. Siga o indicador de nós acima da flor branca (alvo de 6 nós). A janela de capação é de 115 a 130 DAE.`}
+ else if(sis==="p"){if(car==="b"){c="ok";t="Capar";m="No pivô, com boa carga de estruturas: carregar nas doses de regulador e subir a flor branca até o ponteiro."}else{c="warn";t="Pode postergar";m="No pivô a umidade está garantida. Com carga baixa, dá para segurar a capação, fazer mais nós e recuperar estruturas no ponteiro."}}
+ else if(chu==="n"||(umi==="r"&&chu==="n")){c="bad";t="Capar logo";m="No sequeiro, com pouca chuva prevista e umidade caindo, a planta não vai fazer novos nós nem estruturas. Capar logo para concentrar a energia nas maçãs que já existem."}
+ else if(car==="r"){c="warn";t="Postergar a capação";m="Sequeiro com carga baixa (perdas por apodrecimento ou pragas) e chuvas adiante: postergar a capação para fazer mais nós e recuperar no ponteiro o que foi perdido. Acompanhar se a chuva prevista se confirma."}
+ else{c="ok";t="Capar na janela";m="Sequeiro com boa carga e umidade: capar dentro da janela, carregando regulador para subir a flor branca até o ponteiro."}
+ if(dae>130&&c!==""){m+=" Atenção: já passou de 130 DAE."}
+ $("#cout").innerHTML=`<div class="out ${c}"><b>${t}</b><p>${m}</p></div>`}
+["#cdae","#csis","#ccar","#cchu","#cumi"].forEach(id=>$(id).addEventListener("input",()=>{cap();nseg()}));
+em.addEventListener("change",()=>{try{localStorage.setItem("mipEm",em.value)}catch(e){}const c=curWeek();$("#cdae").value=Math.max(0,c.dae);cap();go(c.w<0?0:c.w)});
+const c0=curWeek();$("#cdae").value=Math.max(0,c0.dae);
+go(c0.w<0?0:c0.w);gal();growth();nseg();cap();
+</script></body></html>
