@@ -111,3 +111,5 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .chip.bic em{color:#fff;background:rgba(0,0,0,.25)}
 .amb{margin:10px 16px 0;padding:10px 14px;border-radius:12px;border:2px solid #f5a524;background:light-dark(#fff1d6,#4a3510);font-size:14px;line-height:1.4}
 #clima{flex-basis:100%;font-size:13px;color:#ffd27a}
+
+.chip.am,.chip.am.k,.chip.am span{color:var(--ink)}
